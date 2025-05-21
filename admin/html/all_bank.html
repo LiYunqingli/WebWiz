@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>所有题库</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f0f0f0;
+            margin: 0;
+            padding: 0;
+        }
+
+        table {
+            width: 60%;
+            margin: 20px auto;
+            border-collapse: collapse;
+            background-color: #fff;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+
+        th,
+        td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background-color: #f2f2f2;
+        }
+
+        tbody tr:hover {
+            background-color: #f5f5f5;
+        }
+
+        .switch {
+            appearance: none;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            width: 50px;
+            height: 25px;
+            border-radius: 25px;
+            background-color: #ccc;
+            position: relative;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .switch::before {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background-color: #fff;
+            top: 50%;
+            transform: translateY(-50%);
+            left: 5px;
+            transition: left 0.3s;
+        }
+
+        .switch:checked {
+            background-color: #66bb6a;
+        }
+
+        .switch:checked::before {
+            left: calc(100% - 25px);
+        }
+    </style>
+    <script>
+        let urlParams1 = new URLSearchParams(window.location.search); //获取搜索栏的字符串
+        let username = urlParams1.get("username");
+        let password = urlParams1.get("password");
+        let xhr_1 = new XMLHttpRequest();
+        xhr_1.open("POST", "../php/login.php");
+        xhr_1.setRequestHeader("Content-Type", "application/x-www-form-urlencoded");
+        xhr_1.send(`username=${username}&password=${password}&style=no`);
+        xhr_1.onreadystatechange = function () {
+            if (xhr_1.readyState === 4 && xhr_1.status === 200) {
+                let result = xhr_1.responseText;
+                if (result == "true") {
+                    //登录成功
+                    console.log("this username and password is yes");
+                } else {
+                    //登录失败
+                    alert("用户名或密码错误");
+                    window.location.href = "../login.html";
+                }
+            }
+        };
+    </script>
+</head>
+
+<body>
+    <table>
+        <tr>
+            <th>题套id</th>
+            <th>标题</th>
+            <th>是否上线</th>
+        </tr>
+        <tbody id="insert">
+            <!-- <tr>
+                <td>1</td>
+                <td>测试1</td>
+                <td>
+                    <input type="checkbox" name="switch" class="switch" onchange="toggleSwitch(this)">
+                    <label for="switch1" class="switch-label"></label>
+                </td>
+            </tr>
+            <tr>
+                <td>2</td>
+                <td>测试2</td>
+                <td>
+                    <input type="checkbox" name="switch" class="switch" onchange="toggleSwitch(this)">
+                    <label for="switch2" class="switch-label"></label>
+                </td>
+            </tr> -->
+        </tbody>
+    </table>
+</body>
+<script>
+    function toggleSwitch(element) {
+        var id = element.parentNode.parentNode.firstElementChild.innerText;
+        var isChecked = element.checked;
+
+        // if (isChecked) {
+        //     console.log('题套id ' + id + ' 设置为 true');
+        // } else {
+        //     console.log('题套id ' + id + ' 设置为 false');
+        // }
+
+        let xhr_2 = new XMLHttpRequest();
+        xhr_2.open("POST", "../php/set_bank_y_n.php");
+        xhr_2.setRequestHeader("Content-Type", "application/x-www-form-urlencoded");
+        xhr_2.send(`username=${username}&password=${password}&id=${id}&y_n=${isChecked}`);
+        xhr_2.onreadystatechange = function () {
+            if (xhr_2.readyState === 4 && xhr_2.status === 200) {
+                let result = JSON.parse(xhr_2.responseText);
+                if(result.code == 200){
+                    console.log("题套id" + id + "设置为" + isChecked + " 接口返回：" + result.msg);
+                }else{
+                    alert("设置失败");
+                    element.checked = !element.checked;
+                }
+            }
+        }
+
+        console.log('题套id ' + id + ' 设置为 ' + isChecked);
+    }
+
+    let xhr = new XMLHttpRequest();
+    xhr.open("GET", "../php/all_bank.php");
+    xhr.setRequestHeader("Content-Type", "application/x-www-form-urlencoded");
+    xhr.send();
+    xhr.onreadystatechange = function () {
+        if (xhr.readyState === 4 && xhr.status === 200) {
+            let result = JSON.parse(xhr.responseText);
+            var shuchu = "";
+
+            for (var i = 0; i < result.length; i++) {
+                var now = result[i];
+                if(now.y_n == "true"){
+                    shuchu += `
+                        <tr>
+                            <td>${now.id}</td>
+                            <td>${now.name}</td>
+                            <td>
+                                <input type="checkbox" name="switch" class="switch" onchange="toggleSwitch(this)" checked>
+                                <label for="switch1" class="switch-label"></label>
+                            </td>
+                        </tr>
+                        `;
+                }else{
+                    shuchu += `
+                        <tr>
+                            <td>${now.id}</td>
+                            <td>${now.name}</td>
+                            <td>
+                                <input type="checkbox" name="switch" class="switch" onchange="toggleSwitch(this)">
+                                <label for="switch1" class="switch-label"></label>
+                            </td>
+                        </tr>
+                        `;
+                }
+            }
+            document.getElementById('insert').innerHTML = shuchu;
+        }
+    }
+</script>
+
+</html>

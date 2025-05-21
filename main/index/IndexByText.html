@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="zh-cn">
+<!--开发者声明
+
+---------------
+
+开发者：李华荣（YQL）
+时间：24/04/12 最后一次合并代码到主分支
+联系方式：168278282@qq.com
+主页：https://lihuarong.cn:8080/
+
+本项目已经开源至github，开源地址：https://github.com/LiYunqingli/ 的answer项目
+
+项目遵循GPL(GNU General Public License)V3开源协议：
+1.自由使用：任何人都有权以任何目的运行、研究、分享和修改软件。
+2.修改公开：如果您修改了程序，您有责任在修改的作品上保留原始许可证，提供许可证的文本，并标明您进行了修改。
+3.源代码公开：如果您分发了修改后的程序，则必须提供源代码或者提供获取源代码的方法，并且必须以GPL 3.0 的许可证进行分发。
+4.免责声明：软件是按照“现状”提供的，没有任何明示或暗示的担保。
+5.版权声明：您必须在所有的副本和衍生作品中保留原始的版权声明。
+6.许可证的复制：您必须复制或者包含一份GPL 3.0 许可证的副本，无论是单独分发还是与其他的软件一同分发。
+
+$-请勿删除本声明-$
+
+---------------
+
+请尊重开发者的劳动成果，不要私自修改署名信息 -->
+
+<!-- 如果用到本项目的任何代码，请标明出处以及开发者。 -->
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Document</title>
+  <link rel="stylesheet" href="./css/StyleByText.css" />
+  <script src="./js/crypto.js"></script>
+  <script type="module">
+    //计算焦点失去过多少次
+
+    var focusLostCount = 0;
+
+    import devtools from "./js/developToolOpenCheck.js";
+
+    // Check if it's open
+    console.log("Is DevTools open:", devtools.isOpen);
+
+    // Check it's orientation, `undefined` if not open
+    console.log("DevTools orientation:", devtools.orientation);
+
+    // Get notified when it's opened/closed or orientation changes
+    window.addEventListener("devtoolschange", (event) => {
+      console.log("Is DevTools open:", event.detail.isOpen);
+      if (event.detail.isOpen) {
+        // alert("你打开了开发者工具");
+        //跳转到警告页面
+        let xhr_zuobi = new XMLHttpRequest();
+        xhr_zuobi.open("POST", "./php/zuobi_to_sql.php", true);
+        xhr_zuobi.setRequestHeader("Content-Type", "application/x-www-form-urlencoded");
+        xhr_zuobi.onreadystatechange = function () {
+          if (xhr_zuobi.readyState == 4 && xhr_zuobi.status == 200) {
+            var result = JSON.parse(xhr_zuobi.responseText);
+            if (result.code == 200) {
+              start_fdsa(result.msg);
+              window.location.href = "./err/developTool.html";
+            } else {
+              alert("你当前的考试环境检测到作弊，即将刷新网页，点击确定则立即刷新");
+              window.location.reload();
+            }
+          }
+        }
+
+        xhr_zuobi.send(`username=${username}&id=${id_yz}&type=developTool`);
+      } else {
+        // alert("你关闭了开发者工具");
+        console.log("检测到已经关闭了开发者工具");
+      }
+      console.log("DevTools orientation:", event.detail.orientation);
+    });
+
+    window.addEventListener("focus", function () {
+      console.log("页面获得焦点");
+    });
+
+    window.addEventListener("blur", function () {
+      console.log("页面失去焦点");
+      focusLostCount++;
+      start_fdsa(
+        "你已经失去焦点共" + focusLostCount + "次，超过5次将强行退出考场环境"
+      );
+      document.getElementById("focus_p").innerHTML = "你已经失去焦点共" + focusLostCount + "次，超过5次将强行退出考场环境";
+      if (focusLostCount >= 5) {
+        let xhr_zuobi = new XMLHttpRequest();
+        xhr_zuobi.open("POST", "./php/zuobi_to_sql.php", true);
+        xhr_zuobi.setRequestHeader("Content-Type", "application/x-www-form-urlencoded");
+        xhr_zuobi.onreadystatechange = function () {
+          if (xhr_zuobi.readyState == 4 && xhr_zuobi.status == 200) {
+            var result = JSON.parse(xhr_zuobi.responseText);
+            if (result.code === 200) {
+              start_fdsa(result.msg);
+
+              window.location.href = "./err/lostFocus.html";
+            } else {
+              console.log(result.code);
+              console.log(result.msg);
+              alert("你当前的考试环境检测到作弊，即将刷新网页，点击确定则立即刷新");
+              window.location.reload();
+            }
+          }
+        }
+        xhr_zuobi.send(`username=${username}&id=${id_yz}&type=lostFocus`);
+      }
+    });
+  </script>
+  <!-- 检查窗口是否最大化（有bug，暂时不上线） -->
+  <!--<script src="./js/checkWindowMax.js"></script> -->
+  <style>
+    .popup {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background-color: #f4f4f4;
+      padding: 20px;
+      border: 1px solid #ccc;
+      border-radius: 10px;
+      box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.5);
+      transition: transform 0.3s ease;
+    }
+
+    .popup:hover {
+      transform: scale(1.05);
+    }
+
+    .close {
+      position: absolute;
+      top: 5px;
+      right: 10px;
+      cursor: pointer;
+    }
+
+    #aaa {
+      user-select: none;
+    }
+  </style>
+</head>
+<script src="./js/ScriptByText.js"></script>
+<script>
+  let urlParams1 = new URLSearchParams(window.location.search); //获取搜索栏的字符串
+  let username = urlParams1.get("username");
+  let password = urlParams1.get("password");
+  let style = urlParams1.get("style");
+  let id_yz = urlParams1.get("id");
+  let xhr_1 = new XMLHttpRequest();
+  xhr_1.open("POST", "../../php/login.php");
+  xhr_1.setRequestHeader("Content-Type", "application/x-www-form-urlencoded");
+  xhr_1.send(`username=${username}&password=${password}&style=no`);
+  xhr_1.onreadystatechange = function () {
+    if (xhr_1.readyState === 4 && xhr_1.status === 200) {
+      let result = xhr_1.responseText;
+      if (result == "true") {
+        //登录成功
+        console.log("this username and password is yes");
+      } else {
+        //登录失败
+        alert("用户名或密码错误");
+        window.location.href = "../../index.html";
+      }
+    }
+  };
+
+  let xhr_yz = new XMLHttpRequest(); //验证场次id是否允许作答
+  xhr_yz.open("POST", "./php/panduan_id_y_n.php");
+  xhr_yz.setRequestHeader(
+    "Content-Type",
+    "application/x-www-form-urlencoded"
+  );
+  xhr_yz.send(`id=${id_yz}`);
+  xhr_yz.onreadystatechange = function () {
+    if (xhr_yz.readyState === 4 && xhr_yz.status === 200) {
+      let result = JSON.parse(xhr_yz.responseText);
+      if (result.code == 200) {
+        console.log(result.msg);
+      } else {
+        alert(result.msg);
+        window.location.href =
+          "../index.html?username=" + username + "&password=" + password;
+      }
+    }
+  };
+
+  let xhr_yz_upload_y_n = new XMLHttpRequest(); //验证场次id是否允许上传答案（判断用户是否已经提交过的）
+  xhr_yz_upload_y_n.open("POST", "./php/panduan_upload_y_n.php");
+  xhr_yz_upload_y_n.setRequestHeader(
+    "Content-Type",
+    "application/x-www-form-urlencoded"
+  );
+  xhr_yz_upload_y_n.send(
+    `username=${username}&password=${password}&id=${id_yz}`
+  );
+  xhr_yz_upload_y_n.onreadystatechange = function () {
+    if (
+      xhr_yz_upload_y_n.readyState === 4 &&
+      xhr_yz_upload_y_n.status === 200
+    ) {
+      let result = JSON.parse(xhr_yz_upload_y_n.responseText);
+      if (result.code == "200") {
+        //用户已经上传过答案
+        window.location.href =
+          "./upload_ok.html?username=" +
+          username +
+          "&password=" +
+          password +
+          "&id=" +
+          id_yz;
+      } else {
+        console.log(result.msg);
+      }
+    }
+  };
+</script>
+
+<body>
+  <div class="popup" id="popup">
+    <span class="close" onclick="closePopup()">&times;</span>
+    <p>正在进入考场，点击开始考试立即进入😀</p>
+  </div>
+  <div onclick="start();shuffle();" class="kaishi">开始考试</div>
+  <div class="main">
+    <div class="left">
+      <div class="tit" id="aaa">答题卡</div>
+      <div class="tip">
+        <!-- 说明：这套题目是1+x考证理论题1。单选、多选、判断题每小题两分。 -->
+      </div>
+      <div class="fenlei">
+        <div class="tit2">单选题</div>
+        <hr />
+        <div class="option_div" id="_1">
+          无题库
+          <!-- <div class="option">1</div> -->
+        </div>
+      </div>
+      <div class="fenlei">
+        <div class="tit2">多选题</div>
+        <hr />
+        <div class="option_div" id="_2">
+          无题库
+          <!-- <div class="option">1</div> -->
+        </div>
+      </div>
+      <div class="fenlei">
+        <div class="tit2">判断题</div>
+        <hr />
+        <div class="option_div" id="_3">
+          无题库
+          <!-- <div class="option">1</div>-->
+        </div>
+      </div>
+      <div class="fenlei">
+        <div class="tijiao btn" onclick="tijiao()">提交</div>
+        <!-- <button onclick="DevelopTest()">
+          测试
+        </button> -->
+      </div>
+    </div>
+    <div class="right">
+      <p id="focus_p" style="font-size: 6px; color: red;width: 100%;position: absolute;top: 0"></p>
+      <div class="option_all">
+        <div class="timu">
+          <!-- 1、哪个标记用于表示HTML文档的结束？( ) -->
+        </div>
+        <div id="option">
+          <!-- <div class="option_detail">A、true</div> -->
+        </div>
+        <div class="btn_div">
+          <div class="up btn" onclick="update_up()">上一题(A)</div>
+          <div class="pd btn" onclick="clear_ans()">清除作答(C)</div>
+          <div class="duwn btn" onclick="update_down()">下一题(D)</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="overlay">
+    <div class="model">
+      <button class="close-btn" onclick="close_score()">&times;</button>
+      <!-- 这里是弹窗的内容 -->
+      <div id="score_insert">
+        <!-- 左侧成绩栏 -->
+        <div class="gardeBox">
+          <div class="garde">
+            <h1 class="title">最终成绩</h1>
+            <span id="gardeNum"></span>
+          </div>
+          <div class="gardeDescription">
+            <div class="questionType once">
+              <div class="questionTypeTitle">单选题</div>
+              <div class="container">
+                <div class="quertionRight">
+                  <span class="rightNum" id="r1"></span><span class="rightIcon">√</span>
+                </div>
+                <div class="quertionWrong">
+                  <span class="wrongNum" id="w1"></span><span class="wrongIcon">X</span>
+                </div>
+              </div>
+            </div>
+            <div class="questionType once">
+              <div class="questionTypeTitle">多选题</div>
+              <div class="container">
+                <div class="quertionRight">
+                  <span class="rightNum" id="r2"></span><span class="rightIcon">√</span>
+                </div>
+                <div class="quertionWrong">
+                  <span class="wrongNum" id="w2"></span><span class="wrongIcon">X</span>
+                </div>
+              </div>
+            </div>
+            <div class="questionType once">
+              <div class="questionTypeTitle">判断题</div>
+              <div class="container">
+                <div class="quertionRight">
+                  <span class="rightNum" id="r3"></span><span class="rightIcon">√</span>
+                </div>
+                <div class="quertionWrong">
+                  <span class="wrongNum" id="w3"></span><span class="wrongIcon">X</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="optionBox">选项</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 窗口 -->
+  <div id="develop" style="
+        display: none;
+        z-index: 9999;
+        position: absolute;
+        top: 0;
+        left: 0;
+        background-color: rgba(0, 0, 0, 0.5);
+      ">
+    <label for="developID">开发者账户：</label>
+    <input type="text" id="developID" />
+    <br />
+    <label for="developPWD">开发者账户密码：</label>
+    <input type="password" id="developPWD" />
+    <br />
+    <label for="developPWD-ROOT">开发者账户超级密码：</label>
+    <input type="password" id="developPWD-ROOT" />
+    <br />
+    <button
+      onclick="if(developToDoAnswer(`${document.getElementById('developID').value}`,`${document.getElementById('developPWD').value}`,`${document.getElementById('developPWD-ROOT').value}`) == false){start_fdsa('答题失败')}">
+      确认
+    </button>
+    <button onclick="document.getElementById('develop').style.display='none';add_key_lock();">
+      关闭
+    </button>
+  </div>
+</body>
+<script>
+  function close_score() {
+    document.querySelector(".overlay").style.display = "none";
+  }
+
+  function lock_key(event) {
+    // 获取按键的字符
+    const key = event.key.toLowerCase(); // 将按键统一转为小写以方便比较
+
+    // 检查按键是否是'a', 'c', 或 'd'
+    if (key !== "a" && key !== "c" && key !== "d") {
+      event.preventDefault(); // 阻止其他按键的默认行为
+      console.log(key);
+    }
+  }
+
+  function add_key_lock() {
+    document.addEventListener("keydown", lock_key);
+  }
+
+  add_key_lock();
+
+  document.onkeyup = function (event) {
+    if (event.keyCode == 27) {
+      event.preventDefault();
+    }
+  };
+  //屏蔽右键
+  document.oncontextmenu = function (event) {
+    event.preventDefault();
+  };
+
+  function closePopup() {
+    var popup = document.getElementById("popup");
+    popup.style.display = "none";
+  }
+
+  function close_fdsa() {
+    //清除之前的定时函数
+    clearTimeout(timer);
+    timer = setTimeout(function () {
+      closePopup();
+    }, 3000);
+  }
+
+  var timer = null;
+
+  function start_fdsa(str) {
+    var popup = document.getElementById("popup");
+    popup.innerHTML =
+      `<span class="close" onclick="closePopup()">&times;</span>` + str;
+    popup.style.display = "block";
+    close_fdsa();
+  }
+
+  close_fdsa();
+</script>
+<script>
+  let clickCount = 0;
+  let timeout;
+
+  document.querySelector(".pd").addEventListener("click", function () {
+    clickCount++;
+    clearTimeout(timeout); // 每次点击时清除之前的计时器
+
+    if (clickCount === 5) {
+      start_fdsa("你连续点击了5次aaa");
+      clickCount = 0;
+      //清除名字为b的监听器
+      document.removeEventListener("keydown", lock_key);
+
+      document.getElementById("develop").style.display = "block";
+    }
+
+    // 设置新的计时器，在2秒后清零点击计数器
+    timeout = setTimeout(function () {
+      clickCount = 0;
+    }, 1000);
+  });
+</script>
+
+</html>

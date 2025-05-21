@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>成绩</title>
+    <link rel="stylesheet" href="../css/loading.css">
+    <script src="../js/loading.js"></script>
+    <link rel="stylesheet" href="../css/cj.css">
+    <script src="../../main/index/js/crypto.js"></script>
+    <script src="../js/html2canvas.js"></script>
+    <script src="../js/xlsx.full.min.js"></script>
+</head>
+
+<body>
+    <!-- 加载动画 -->
+    <div class="loader" id="loader"></div>
+    <div id="overlay" class="overlay"></div>
+
+    <select name="class" id="class" onchange="changeClass()" style="margin-top: 10vh;">
+        <!-- <option value="1">1班</option> -->
+    </select>
+
+
+    <label for="option" style="margin-top: 2vh;">考试名字：</label>
+    <select name="option" id="option">
+        <!-- <option value="gjaq">国家安全知识小测试</option> -->
+    </select>
+    <button onclick="search()">阅卷</button>
+    <br>
+    <br>
+    <button onclick="down()">下载为图片</button>
+    <button onclick="save_xlsx()">下载为xlsx表格</button>
+    <button onclick="paixu()">按照学号排序</button>
+    <button onclick="paixu_for_cj()">按照成绩排序</button>
+    <table>
+        <thead>
+            <tr>
+                <th>用户名</th>
+                <th>姓名</th>
+                <th>成绩（最新）</th>
+            </tr>
+        </thead>
+        <tbody id="insert">
+            <!-- <tr>
+                <td>2210909</td>
+                <td>李华荣</td>
+                <td>100</td> -->
+            </tr>
+        </tbody>
+    </table>
+</body>
+<script>
+
+    function getClassList() {
+        let xhr_1 = new XMLHttpRequest();
+        xhr_1.open("GET", "../php/getClassList.php", true);
+        xhr_1.send();
+        xhr_1.onreadystatechange = function () {
+            if (xhr_1.readyState == 4 && xhr_1.status == 200) {
+                let result = JSON.parse(xhr_1.responseText);
+                if (result.code == 200) {
+                    console.log("获取班级列表成功！");
+                    let classList = result.data;
+                    let shuchu = "<option value=''>全部班级的测试</option>";
+                    for (let i = 0; i < classList.length; i++) {
+                        shuchu += `
+                        <option value="${classList[i]}">${classList[i]}</option>
+                        `;
+                    }
+                    document.getElementById("class").innerHTML = shuchu;
+                } else {
+                    alert(result.msg);
+                    window.location.href = "allclass.html";
+                }
+            }
+        }
+    }
+    getClassList();
+
+    function changeClass() {
+        let classID = document.getElementById("class").value;
+        let xhr = new XMLHttpRequest();
+        xhr.open("GET", "../php/all_text.php?class=" + classID);
+        xhr.setRequestHeader("Content-Type", "application/x-www-form-urlencoded");
+        xhr.send();
+        xhr.onreadystatechange = function () {
+            if (xhr.readyState === 4 && xhr.status === 200) {
+                let result = JSON.parse(xhr.responseText);
+                var shuchu = "";
+                for (let i = 0; i < result.length; i++) {
+                    shuchu += `
+                <option value="${result[i].id}">${result[i].id}: ${result[i].name}</option>
+                `;
+                }
+                document.getElementById('option').innerHTML = shuchu;
+            }
+        };
+    }
+
+
+    let xhr = new XMLHttpRequest();
+    xhr.open("GET", "../php/all_text.php");
+    xhr.setRequestHeader("Content-Type", "application/x-www-form-urlencoded");
+    xhr.send();
+    xhr.onreadystatechange = function () {
+        if (xhr.readyState === 4 && xhr.status === 200) {
+            let result = JSON.parse(xhr.responseText);
+            var shuchu = "";
+            for (let i = 0; i < result.length; i++) {
+                shuchu += `
+                <option value="${result[i].id}">${result[i].id}: ${result[i].name}</option>
+                `;
+            }
+            document.getElementById('option').innerHTML = shuchu;
+        }
+    };
+
+    //定义单个用户评分（自动请求对应的正确答案以及用户已经上传的json数据报来校验答案并且插入的表格里面）
+    function get(url, yes_url, username_a) {
+        let xhr_4 = new XMLHttpRequest();
+        xhr_4.open("GET", yes_url);
+        xhr_4.setRequestHeader("Content-Type", "application/x-www-form-urlencoded");
+        xhr_4.send();
+        xhr_4.onreadystatechange = function () {
+            if (xhr_4.readyState === 4 && xhr_4.status === 200) {
+                let result = JSON.parse(xhr_4.responseText);
+                // var data_yes = decryptJSON(result, "Lihuarong5887");
+                var data_yes = result;
+                let xhr_5 = new XMLHttpRequest();
+                xhr_5.open("GET", url);
+                xhr_5.setRequestHeader("Content-Type", "application/x-www-form-urlencoded");
+                xhr_5.send();
+                xhr_5.onreadystatechange = function () {
+                    if (xhr_5.readyState === 4 && xhr_5.status === 200) {
+                        let result = JSON.parse(xhr_5.responseText);
+                        var data_user = decryptJSON(result, "Lihuarong5887");
+                        var num = 0;
+                        var yesKeys = Object.keys(data_yes.data1);
+                        var userKeys = Object.keys(data_user.data.data1);
+                        var commonKeys = yesKeys.filter(key => userKeys.includes(key));
+
+                        for (let key of commonKeys) {
+                            var answerYes = data_yes.data1[key].answer;
+                            var answerUser = data_user.data.data1[key];
+                            if (parseInt(answerYes) === parseInt(answerUser)) {
+                                num += 2;
+                            }
+                        }
+
+                        //多选题
+
+                        var yesKeys_2 = Object.keys(data_yes.data2);
+                        var userKeys_2 = Object.keys(data_user.data.data2);
+                        var commonKeys_2 = yesKeys_2.filter(key => userKeys_2.includes(key));
+                        console.log(commonKeys_2);
+
+                        for (var i = 0; i < commonKeys_2.length; i++) {
+                            // var answerYes_2 = data_yes.data2[key_2].answer;
+                            var key_2 = commonKeys_2[i];
+                            console.log("key:" + key_2 + "  " + data_yes.data2[key_2]);
+                            console.log(data_yes.data2[key_2].answer);
+                            // var answerYes_2 = data_yes.data2[key_2].answer;
+                            // console.log(answerYes_2); // 输出 "235"
+
+                            var answerYes_2 = data_yes.data2[key_2].answer;
+                            var answerUser_2 = data_user.data.data2[key_2];
+                            if (checkAnswers(answerYes_2, answerUser_2) == true) {
+                                num += 2;
+                            }
+                        }
+
+                        //判断题
+                        var yesKeys_3 = Object.keys(data_yes.data3);
+                        var userKeys_3 = Object.keys(data_user.data.data3);
+                        var commonKeys_3 = yesKeys_3.filter(key => userKeys_3.includes(key));
+
+                        for (let key_3 of commonKeys_3) {
+                            var answerYes_3 = data_yes.data1[key_3].answer;
+                            var answerUser_3 = data_user.data.data1[key_3];
+                            if (parseInt(answerYes_3) === parseInt(answerUser_3)) {
+                                num += 2;
+                            }
+                        }
+
+
+                        // for (var key_2 in commonKeys_2) {
+                        //     // var answerYes_2 = data_yes.data2[key_2].answer;
+                        //     console.log("key:" + key_2 + "  " + data_yes.data2[key_2]);
+                        //     // console.log(data_yes.data2[1]);
+                        //     // var answerYes_2 = data_yes.data2[key_2].answer;
+                        //     // console.log(answerYes_2); // 输出 "235"
+
+                        //     // var answerYes_2 = data_yes.data2[key_2].answer;
+                        //     // var answerUser_2 = data_user.data.data2[key_2];
+                        //     // if (checkAnswers(answerYes_2, answerUser_2) == true) {
+                        //     //     num += 2;
+                        //     // }
+                        // }
+
+
+                        let xhr_6 = new XMLHttpRequest();
+                        xhr_6.open("GET", "../php/return_name.php?username=" + username_a);
+                        xhr_6.setRequestHeader("Content-Type",
+                            "application/x-www-form-urlencoded");
+                        xhr_6.send();
+                        xhr_6.onreadystatechange = function () {
+                            if (xhr_6.readyState === 4 && xhr_6.status === 200) {
+                                let name = xhr_6.responseText;
+                                var cj_shuchu = `
+                                            <tr>
+                                                <td>${username_a}</td>
+                                                <td>${name}</td>
+                                                <td>${num}</td>
+                                            </tr>
+                                            `;
+                                document.getElementById('insert').innerHTML += cj_shuchu;
+
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+
+    //校验答案，统计多选题的答案
+    function checkAnswers(correctAnswer, userAnswer) {
+        console.log("a:" + correctAnswer);
+        console.log("b:" + userAnswer)
+        // 确保两个字符串长度相同
+        if (correctAnswer.length !== userAnswer.length) {
+            return false; // 长度不同，用户没有全部做对
+        }
+
+        // 逐个比较每个选项
+        for (let i = 0; i < correctAnswer.length; i++) {
+            // 如果用户答案的当前字符不在正确答案中，则返回 false
+            if (userAnswer.indexOf(correctAnswer[i]) === -1) {
+                return false;
+            }
+        }
+
+
+        // 如果所有选项都匹配，则用户全部做对
+        return true;
+    }
+
+
+    function search() {
+        // alert("点击确认开始阅卷，次过程许保留在当前页面，需要一定试卷，请耐心等待");
+        start_load();
+        document.getElementById('insert').innerHTML = "";
+        var option = document.getElementById("option").value;
+        let xhr = new XMLHttpRequest();
+        xhr.open("GET", "../php/cj.php?id=" + option);
+        xhr.setRequestHeader("Content-Type", "application/x-www-form-urlencoded");
+        xhr.send();
+        xhr.onreadystatechange = function () {
+            if (xhr.readyState === 4 && xhr.status === 200) {
+                let result = JSON.parse(xhr.responseText);
+                var data = result.data;
+                for (let i = 0; i < data.length; i++) {
+                    var username_a = data[i].username;
+                    var id_a = data[i].id;
+                    var json_url = `../../main/index/upload/${id_a}_${username_a}.json`;
+                    var json_url_a = "../../main/index/data/" + id_a + ".json";
+                    get(json_url, json_url_a, username_a);
+                }
+            }
+        };
+        stop_load();
+    }
+
+
+    //加解密
+    function encryptJSON(jsonData, key) {
+        // 将JSON对象转换为字符串
+        var jsonString = JSON.stringify(jsonData);
+        // 使用AES加密算法加密JSON字符串
+        var encrypted = CryptoJS.AES.encrypt(jsonString, key).toString();
+        return encrypted;
+    }
+
+    function decryptJSON(encryptedData, key) {
+        // 使用AES解密算法解密数据
+        var decrypted = CryptoJS.AES.decrypt(encryptedData, key).toString(CryptoJS.enc.Utf8);
+        // 将解密后的字符串转换为JSON对象
+        var jsonData = JSON.parse(decrypted);
+        return jsonData;
+    }
+
+
+    function down() {
+        var table = document.querySelector("table");
+
+        // 使用 html2canvas 将表格转换为 canvas
+        html2canvas(table).then(function (canvas) {
+            // 创建新的 canvas 元素
+            var newCanvas = document.createElement("canvas");
+            var context = newCanvas.getContext("2d");
+
+            // 设置新 canvas 的宽度和高度
+            newCanvas.width = canvas.width;
+            newCanvas.height = canvas.height;
+
+            // 绘制转换后的 canvas 到新 canvas 上
+            context.drawImage(canvas, 0, 0);
+
+            // 将新 canvas 内容转换为 DataURL
+            var dataURL = newCanvas.toDataURL("image/png");
+
+            // 创建隐藏的 a 标签并设置下载链接
+            var link = document.createElement("a");
+            link.style.display = "none";
+            link.href = dataURL;
+            link.download = "得分.png";
+
+            // 模拟点击下载链接
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        });
+    }
+
+    //按照学号来排序
+    function paixu() {
+        var table = document.querySelector("tbody");
+        var rows = table.getElementsByTagName("tr");
+        var rowsArray = Array.prototype.slice.call(rows, 0);
+        rowsArray.sort(function (row1, row2) {
+            var cell1 = row1.getElementsByTagName("td")[0].innerText.trim();
+            var cell2 = row2.getElementsByTagName("td")[0].innerText.trim();
+            return cell1.localeCompare(cell2, 'zh');
+        });
+        for (var i = 0; i < rowsArray.length; i++) {
+            table.appendChild(rowsArray[i]);
+        }
+    }
+
+    //按照得分来降序排序
+    function paixu_for_cj() {
+        paixu();
+        var table = document.querySelector("tbody");
+        var rows = table.getElementsByTagName("tr");
+        var rowsArray = Array.prototype.slice.call(rows, 0);
+        rowsArray.sort(function (row1, row2) {
+            var cell1 = parseFloat(row1.getElementsByTagName("td")[2].innerText.trim());
+            var cell2 = parseFloat(row2.getElementsByTagName("td")[2].innerText.trim());
+            return cell2 - cell1; // 降序排序
+        });
+        for (var i = 0; i < rowsArray.length; i++) {
+            table.appendChild(rowsArray[i]);
+        }
+
+    }
+
+    function save_xlsx() {
+        // 假设你有一个表格的 DOM 元素
+        var table = document.querySelector("table");
+
+        // 使用 SheetJS 将表格数据转换为 workbook
+        var wb = XLSX.utils.table_to_book(table);
+
+        // 将 workbook 写入二进制字符串
+        var wbout = XLSX.write(wb, { bookType: 'xlsx', type: 'binary' });
+
+        // 将二进制字符串转换为 Blob 对象
+        var blob = new Blob([s2ab(wbout)], { type: 'application/octet-stream' });
+
+        // 创建下载链接
+        var downloadLink = document.createElement('a');
+        downloadLink.href = window.URL.createObjectURL(blob);
+        downloadLink.download = 'table.xlsx'; // 设置下载文件的名称
+
+        // 触发点击下载链接
+        downloadLink.click();
+
+        // 释放资源
+        window.URL.revokeObjectURL(downloadLink.href);
+
+        function s2ab(s) {
+            var buf = new ArrayBuffer(s.length);
+            var view = new Uint8Array(buf);
+            for (var i = 0; i < s.length; i++) view[i] = s.charCodeAt(i) & 0xFF;
+            return buf;
+        }
+    }
+</script>
+
+</html>

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>全部题库</title>
+    <link rel="stylesheet" href="../css/all_bank.css">
+</head>
+
+<body>
+    <table>
+        <tr>
+            <th>试题id</th>
+            <th>试题名字</th>
+            <th>操作</th>
+        </tr>
+        <tbody id="insert">
+            <!-- <tr>
+                <td>1</td>
+                <td>1+x初级web前端考证理论1</td>
+                <td>
+                    <button>练习模式</button>
+                    <button>考试模式</button>
+                </td>
+            </tr> -->
+        </tbody>
+    </table>
+</body>
+<script>
+    let urlParams1 = new URLSearchParams(window.location.search); //获取搜索栏的字符串
+    let username = urlParams1.get("username");
+    let password = urlParams1.get("password");
+    let xhr = new XMLHttpRequest();
+    xhr.open("GET", "../php/all_bank.php");
+    xhr.send();
+    xhr.onload = function () {
+        if (xhr.status == 200) {
+            let data = JSON.parse(xhr.responseText);
+            var shuchu = "";
+            for (let i = 0; i < data.length; i++) {
+                shuchu += `
+                <tr>
+                    <td>${data[i].id}</td>
+                    <td>${data[i].name}</td>
+                    <td>
+                        <button onclick="start_sj('${data[i].id}')">练习模式</button>
+                    </td>
+                </tr>
+                `;
+            }
+
+            if (shuchu == "") {
+                shuchu += `
+                <tr>
+                    <td colspan="3" style="text-align:center;">题库列表为空（管理员关闭了所有练习模式）</td>
+                </tr>
+                `;
+            }
+
+            document.getElementById('insert').innerHTML = shuchu;
+        }
+    }
+
+    function start_sj(id) {
+        //在新标签页面打开../index/?username=username&password=password?id=id
+        window.open(`../index/?username=${username}&password=${password}&id=${id}`);
+    }
+</script>
+
+</html>

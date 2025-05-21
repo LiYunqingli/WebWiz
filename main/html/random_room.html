@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>随机考场</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f0f4f8;
+            /* 淡蓝色背景 */
+        }
+
+        .container {
+            max-width: 700px;
+            margin: 25vh auto;
+            padding: 30px;
+            background-color: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .title {
+            text-align: center;
+            font-size: 28px;
+            color: #1b5e20;
+            /* 深绿色 */
+            margin-bottom: 20px;
+        }
+
+        .explanation {
+            font-size: 16px;
+            color: #424242;
+            /* 中灰色 */
+            line-height: 1.8;
+            margin-bottom: 30px;
+        }
+
+        .link {
+            display: block;
+            width: 200px;
+            margin: 0 auto;
+            padding: 12px 20px;
+            background-color: #388e3c;
+            /* 绿色 */
+            color: #ffffff;
+            text-decoration: none;
+            border-radius: 8px;
+            font-size: 18px;
+            text-align: center;
+            transition: background-color 0.3s ease;
+        }
+
+        .link:hover {
+            background-color: #2e7d32;
+            /* 深绿色 */
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="title">随机考场</div>
+        <div class="explanation">
+            说明，随机考场是指从题库(bank)中的所有题目中随机抽取30道单选，15道多选，5道判断组成。每次进入随机考场的试题都具有唯一性。<br>
+            此考场在学生端仅可进入练习模式，考试模式的随机考场请到admin进行创建。
+        </div>
+        <a class="link" href="../index/MockExam.html" target="_blank">进入随机考场</a>
+    </div>
+</body>
+
+</html>

@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>答案已提交完成</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f9f9f9;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .container {
+            text-align: center;
+            padding: 40px;
+            background-color: #fff;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            max-width: 400px;
+            width: 100%;
+            transition: all 0.3s ease;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 28px;
+        }
+
+        p {
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 10px;
+        }
+
+        .container:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        table {
+            margin: 0 auto;
+            margin-top: 5vh;
+            border: 1px solid #ccc;
+            border-collapse: collapse;
+        }
+
+        table th,
+        table td {
+            border: 1px solid #ccc;
+            padding: 8px;
+            text-align: center;
+
+        }
+    </style>
+    <script src="./js/crypto.js"></script>
+</head>
+
+<body>
+    <div class="container">
+        <!-- <h1>答案已提交完成</h1>
+        <p>感谢您的提交！</p>
+        <p>您的答案已经成功提交。</p>
+        <p>我们会尽快处理。</p>
+        <button onclick="start()">
+            本地算分
+        </button>
+        <div id="insert"></div> -->
+    </div>
+</body>
+<script>
+    function panduan() {
+        let urlParams1 = new URLSearchParams(window.location.search); //获取搜索栏的字符串
+        let username = urlParams1.get("username");
+        let password = urlParams1.get("password");
+        let id = urlParams1.get("id");
+
+        let xhr = new XMLHttpRequest();
+        xhr.open("POST", "./php/panduan_upload_y_n.php", true);
+        xhr.setRequestHeader("Content-Type", "application/x-www-form-urlencoded");
+        xhr.send(`username=${username}&password=${password}&id=${id}`);
+        xhr.onreadystatechange = function () {
+            if (xhr.readyState == 4 && xhr.status == 200) {
+                let data = JSON.parse(xhr.responseText);
+                var shuchu = "";
+                var code = data.code;
+                if (code == 200) {
+                    shuchu = `
+                    <h1>答案已提交完成</h1>
+                    <p>感谢您的提交！</p>
+                    <p>您的答案已经成功提交。</p>
+                    <p>我们会尽快处理。</p>
+                    <button onclick="start()">
+                        本地算分
+                    </button>
+                    <div id="insert"></div>
+                    `;
+                } else if (code == 201) {
+                    shuchu = `
+                    <h1>考场id为'${id}'</h1>
+                    <p>您还未作答</p>
+                    <p>若考场还未关闭</p>
+                    <p>请尽快作答</p>
+                    `;
+                } else {
+                    shuchu = `
+                    <h1>考场id为'${id}'</h1>
+                    <p>程序出现异常，请刷新页面</p>
+                    <p>若您的页面还是无法成功加载</p>
+                    <p>请联系开发者，我们会尽快为您寻求解决方案</p>
+                    `;
+                }
+
+                document.querySelector(".container").innerHTML = shuchu;
+            }
+        }
+    }
+
+    panduan();
+
+    function start() {
+        let urlParams1 = new URLSearchParams(window.location.search); //获取搜索栏的字符串
+        let username = urlParams1.get("username");
+        let password = urlParams1.get("password");
+        let id = urlParams1.get("id");
+
+        if (username && password && id) {
+            let xhr = new XMLHttpRequest();
+            xhr.open("POST", "../../php/login.php", true);
+            xhr.setRequestHeader("Content-Type", "application/x-www-form-urlencoded");
+            xhr.send(`username=${username}&password=${password}&style=no`);
+
+            xhr.onreadystatechange = function () {
+                if (xhr.readyState == 4 && xhr.status == 200) {
+                    let data = xhr.responseText;
+                    if (data == "true") {
+                        console.log("this username and password is yes!");
+                        var user_json = "./upload/" + id + "_" + username + ".json";
+                        var yes_json = "./data/" + id + ".json";
+                        get(user_json, yes_json, username);
+
+                    } else {
+                        console.log("this username and password is no!");
+                        alert("哎，你的密码错啦，盲猜一波这个url是你自己私自构建的吧，如果你是正常调整到这个页面，是不会报这个错误的，兄弟");
+                    }
+                }
+            }
+        } else {
+            alert("哎，你的密码错啦，盲猜一波这个url是你自己私自构建的吧，如果你是正常调整到这个页面，是不会报这个错误的，兄弟");
+        }
+    }
+
+    function get(url, yes_url, username_a) {
+        let xhr_4 = new XMLHttpRequest();
+        xhr_4.open("GET", yes_url);
+        xhr_4.setRequestHeader("Content-Type", "application/x-www-form-urlencoded");
+        xhr_4.send();
+        xhr_4.onreadystatechange = function () {
+            if (xhr_4.readyState === 4 && xhr_4.status === 200) {
+                let result = JSON.parse(xhr_4.responseText);
+                //var data_yes = decryptJSON(result, "Lihuarong5887");
+                var data_yes = result;
+                let xhr_5 = new XMLHttpRequest();
+                xhr_5.open("GET", url);
+                xhr_5.setRequestHeader("Content-Type", "application/x-www-form-urlencoded");
+                xhr_5.send();
+                xhr_5.onreadystatechange = function () {
+                    if (xhr_5.readyState === 4 && xhr_5.status === 200) {
+                        let result = JSON.parse(xhr_5.responseText);
+                        var data_user = decryptJSON(result, "Lihuarong5887");
+                        var num = 0;
+                        var yesKeys = Object.keys(data_yes.data1);
+                        var userKeys = Object.keys(data_user.data.data1);
+                        var commonKeys = yesKeys.filter(key => userKeys.includes(key));
+
+                        for (let key of commonKeys) {
+                            var answerYes = data_yes.data1[key].answer;
+                            var answerUser = data_user.data.data1[key];
+                            if (parseInt(answerYes) === parseInt(answerUser)) {
+                                num += 2;
+                            }
+                        }
+
+                        //多选题
+
+                        var yesKeys_2 = Object.keys(data_yes.data2);
+                        var userKeys_2 = Object.keys(data_user.data.data2);
+                        var commonKeys_2 = yesKeys_2.filter(key => userKeys_2.includes(key));
+                        console.log(commonKeys_2);
+
+                        for (var i = 0; i < commonKeys_2.length; i++) {
+                            // var answerYes_2 = data_yes.data2[key_2].answer;
+                            var key_2 = commonKeys_2[i];
+                            console.log("key:" + key_2 + "  " + data_yes.data2[key_2]);
+                            console.log(data_yes.data2[key_2].answer);
+                            // var answerYes_2 = data_yes.data2[key_2].answer;
+                            // console.log(answerYes_2); // 输出 "235"
+
+                            var answerYes_2 = data_yes.data2[key_2].answer;
+                            var answerUser_2 = data_user.data.data2[key_2];
+                            if (checkAnswers(answerYes_2, answerUser_2) == true) {
+                                num += 2;
+                            }
+                        }
+
+                        //判断题
+                        var yesKeys_3 = Object.keys(data_yes.data3);
+                        var userKeys_3 = Object.keys(data_user.data.data3);
+                        var commonKeys_3 = yesKeys_3.filter(key => userKeys_3.includes(key));
+
+                        for (let key_3 of commonKeys_3) {
+                            var answerYes_3 = data_yes.data1[key_3].answer;
+                            var answerUser_3 = data_user.data.data1[key_3];
+                            if (parseInt(answerYes_3) === parseInt(answerUser_3)) {
+                                num += 2;
+                            }
+                        }
+
+
+                        // for (var key_2 in commonKeys_2) {
+                        //     // var answerYes_2 = data_yes.data2[key_2].answer;
+                        //     console.log("key:" + key_2 + "  " + data_yes.data2[key_2]);
+                        //     // console.log(data_yes.data2[1]);
+                        //     // var answerYes_2 = data_yes.data2[key_2].answer;
+                        //     // console.log(answerYes_2); // 输出 "235"
+
+                        //     // var answerYes_2 = data_yes.data2[key_2].answer;
+                        //     // var answerUser_2 = data_user.data.data2[key_2];
+                        //     // if (checkAnswers(answerYes_2, answerUser_2) == true) {
+                        //     //     num += 2;
+                        //     // }
+                        // }
+
+
+                        let xhr_6 = new XMLHttpRequest();
+                        xhr_6.open("GET", "./php/return_name.php?username=" + username_a);
+                        xhr_6.setRequestHeader("Content-Type",
+                            "application/x-www-form-urlencoded");
+                        xhr_6.send();
+                        xhr_6.onreadystatechange = function () {
+                            if (xhr_6.readyState === 4 && xhr_6.status === 200) {
+                                let name = xhr_6.responseText;
+                                var cj_shuchu = `
+                                        <table>
+                                            <tr>
+                                                <td>学号</td>
+                                                <td>姓名</td>
+                                                <td>得分</td>
+                                            </tr>
+                                            <tr>
+                                                <td>${username_a}</td>
+                                                <td>${name}</td>
+                                                <td>${num}</td>
+                                            </tr>
+                                        </table>
+                                        <p style="text-align: center;">每题两分（除了第二套理论题满分不是100）</p>
+                                            `;
+                                document.getElementById('insert').innerHTML += cj_shuchu;
+
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+
+    //校验答案，统计多选题的答案
+    function checkAnswers(correctAnswer, userAnswer) {
+        console.log("a:" + correctAnswer);
+        console.log("b:" + userAnswer)
+        // 确保两个字符串长度相同
+        if (correctAnswer.length !== userAnswer.length) {
+            return false; // 长度不同，用户没有全部做对
+        }
+
+        // 逐个比较每个选项
+        for (let i = 0; i < correctAnswer.length; i++) {
+            // 如果用户答案的当前字符不在正确答案中，则返回 false
+            if (userAnswer.indexOf(correctAnswer[i]) === -1) {
+                return false;
+            }
+        }
+
+
+        // 如果所有选项都匹配，则用户全部做对
+        return true;
+    }
+
+    //加解密
+    function encryptJSON(jsonData, key) {
+        // 将JSON对象转换为字符串
+        var jsonString = JSON.stringify(jsonData);
+        // 使用AES加密算法加密JSON字符串
+        var encrypted = CryptoJS.AES.encrypt(jsonString, key).toString();
+        return encrypted;
+    }
+
+    function decryptJSON(encryptedData, key) {
+        // 使用AES解密算法解密数据
+        var decrypted = CryptoJS.AES.decrypt(encryptedData, key).toString(CryptoJS.enc.Utf8);
+        // 将解密后的字符串转换为JSON对象
+        var jsonData = JSON.parse(decrypted);
+        return jsonData;
+    }
+</script>
+
+</html>

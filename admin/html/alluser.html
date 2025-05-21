@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>全部考生</title>
+    <link rel="stylesheet" href="../css/alluser.css">
+</head>
+<script>
+    let urlParams1 = new URLSearchParams(window.location.search); //获取搜索栏的字符串
+    let username = urlParams1.get("username");
+    let password = urlParams1.get("password");
+    let _class = urlParams1.get("class");
+    console.log("username=" + username + " password = " + password);
+    let xhr_1 = new XMLHttpRequest();
+    xhr_1.open("POST", "../php/login.php");
+    xhr_1.setRequestHeader("Content-Type", "application/x-www-form-urlencoded");
+    xhr_1.send(`username=${username}&password=${password}&style=no`);
+    xhr_1.onreadystatechange = function () {
+        if (xhr_1.readyState === 4 && xhr_1.status === 200) {
+            let result = xhr_1.responseText;
+            if (result == "true") {
+                //登录成功
+                console.log("this username and password is yes");
+            } else {
+                //登录失败
+                alert("用户名或密码错误");
+                window.location.href = "../login.html";
+            }
+        }
+    };
+</script>
+
+<body>
+
+    <table>
+        <caption>
+            <h2 id="tit">考生列表</h2>
+        </caption>
+        <thead>
+            <tr>
+                <th>学号</th>
+                <th>姓名</th>
+                <th>操作</th>
+            </tr>
+        </thead>
+        <tbody id="insert">
+            <!-- <tr>
+                <td>2210901</td>
+                <td>张三</td>
+                <td>
+                    <button class="reset-button">重置密码</button>
+                    <button class="delete-button">删除用户</button>
+                </td>
+            </tr> -->
+            <!-- 可以添加更多的用户行 -->
+        </tbody>
+    </table>
+
+</body>
+<script>
+    document.getElementById("tit").innerHTML = _class + "班考生列表";
+    let xhr = new XMLHttpRequest();
+    xhr.open("POST", "../php/alluser.php?class=" + _class);
+    xhr.setRequestHeader("Content-Type", "application/x-www-form-urlencoded");
+    xhr.send();
+    xhr.onreadystatechange = function () {
+        if (xhr.readyState === 4 && xhr.status === 200) {
+            let result = JSON.parse(xhr.responseText);
+            if (result.code == "200") {
+                // console.log(result.data);
+                var shuchu = "";
+                for (let i = 0; i < result.data.length; i++) {
+                    shuchu += `
+                    <tr>
+                <td>${result.data[i].username}</td>
+                <td>${result.data[i].name}</td>
+                <td>
+                    <button class="reset-button" onclick="resetpassword('${result.data[i].username}')">重置密码</button>
+                    <button class="delete-button" onclick="deleteuser('${result.data[i].username}')">删除用户</button>
+                </td>
+            </tr>
+                    `;
+                }
+                console.log(shuchu);
+                document.getElementById("insert").innerHTML = shuchu;
+            } else {
+                alert(result.msg);
+            }
+        }
+    };
+
+    function resetpassword(username_str) {
+        if (confirm("确认重置密码为初始密码吗？")) {
+            let xhr = new XMLHttpRequest();
+            xhr.open("POST", "../php/updatepassword.php");
+            xhr.setRequestHeader("Content-Type", "application/x-www-form-urlencoded");
+            xhr.send(`username=${username_str}&adminusername=${username}&adminpassword=${password}`);
+            xhr.onreadystatechange = function () {
+                if (xhr.readyState === 4 && xhr.status === 200) {
+                    let result = JSON.parse(xhr.responseText);
+                    alert(result.msg);
+                }
+            };
+        } else {
+            alert("已取消重置密码");
+        }
+    }
+
+    function deleteuser(username_str) {
+
+        if (confirm("确认删除用户吗？")) {
+            if (confirm("确认删除用户吗(再次确认)？")) {
+                let xhr = new XMLHttpRequest();
+                xhr.open("POST", "../php/deleteuser.php");
+                xhr.setRequestHeader("Content-Type", "application/x-www-form-urlencoded");
+                xhr.send(`username=${username_str}&adminusername=${username}&adminpassword=${password}`);
+                xhr.onreadystatechange = function () {
+                    if (xhr.readyState === 4 && xhr.status === 200) {
+                        let result = JSON.parse(xhr.responseText);
+                        alert(result.msg);
+                        location.reload()
+                    }
+                };
+            } else {
+                alert("已取消删除用户");
+            }
+        } else {
+            alert("已取消删除用户");
+        }
+    }
+</script>
+
+</html>

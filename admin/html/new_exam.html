@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>新建考场</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f0f4f8;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 20px;
+            background-color: #ffffff;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            text-align: center;
+            color: #333333;
+        }
+
+        p {
+            font-size: 16px;
+            color: #555555;
+        }
+
+        ul {
+            font-size: 16px;
+            color: #555555;
+            padding-left: 20px;
+        }
+
+        li {
+            margin-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            font-size: 16px;
+            border-radius: 5px;
+        }
+
+        label {
+            display: block;
+            font-size: 14px;
+            color: #333333;
+            margin-bottom: 5px;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            font-size: 16px;
+            border-radius: 5px;
+            border: 1px solid #cccccc;
+            outline: none;
+            box-sizing: border-box;
+        }
+
+        .radio-group {
+            display: flex;
+            justify-content: flex-start;
+            margin-bottom: 10px;
+        }
+
+        input[type="radio"] {
+            margin-right: 8px;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            font-size: 18px;
+            background-color: #4caf50;
+            color: #ffffff;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            outline: none;
+            transition: background-color 0.3s ease;
+        }
+
+        button:hover {
+            background-color: #45a049;
+        }
+
+        .checkboxlist {
+            display: flex;
+            flex-wrap: wrap;
+        }
+
+        .checkboxlist div {
+            margin-right: 8px;
+            font-size: 16px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>新建考场</h1>
+        <p>说明：</p>
+        <ul>
+            <li>新建考场将按照你选择的模式来抽取单选题（30题），多选题（15题），判断题（5题），填空题（30题），简答题（30题）组成试卷，并生成考场。若是单套题目模式，则一位置使用原始题目进行出题</li>
+            <li>考场id不能重复，考场名称不建议重复。</li>
+        </ul>
+        <div class="form-group">
+            <label for="text_id">考场id：</label>
+            <input type="text" id="text_id" placeholder="考场id">
+        </div>
+        <div class="form-group radio-group">
+            <label>
+                <input type="radio" name="type" value="1" checked>
+                单一套题目
+            </label>
+            <label>
+                <input type="radio" name="type" value="2">
+                多套题目
+            </label>
+        </div>
+        <div class="form-group" id="type_div1">
+            <label for="from">题目来源：</label>
+            <select name="from" id="from">
+                <option value="1">理论1</option>
+                <option value="2">理论2</option>
+                <option value="3">理论3</option>
+                <option value="4">理论4</option>
+                <option value="5">理论5</option>
+                <option value="6">理论6</option>
+                <option value="7">理论7</option>
+                <option value="8">理论8</option>
+                <option value="9">理论9</option>
+                <option value="10">理论10</option>
+            </select>
+
+        </div>
+        <div class="form-group" id="type_div2">
+            <label for="from_check1">从以下套题中随机抽取一套作为新的题目：</label>
+            <div class="checkboxlist">
+                <div>
+                    <input type="checkbox" id="from_check1" name="from_check" value="1">
+                    理论1
+                </div>
+                <div>
+                    <input type="checkbox" id="from_check2" name="from_check" value="2">
+                    理论2
+                </div>
+                <div>
+                    <input type="checkbox" id="from_check3" name="from_check" value="3">
+                    理论3
+                </div>
+                <div>
+                    <input type="checkbox" id="from_check3" name="from_check" value="4">
+                    理论4
+                </div>
+                <div>
+                    <input type="checkbox" id="from_check3" name="from_check" value="5">
+                    理论5
+                </div>
+                <div>
+                    <input type="checkbox" id="from_check3" name="from_check" value="6">
+                    理论6
+                </div>
+                <div>
+                    <input type="checkbox" id="from_check3" name="from_check" value="7">
+                    理论7
+                </div>
+                <div>
+                    <input type="checkbox" id="from_check3" name="from_check" value="8">
+                    理论8
+                </div>
+                <div>
+                    <input type="checkbox" id="from_check3" name="from_check" value="9">
+                    理论9
+                </div>
+                <div>
+                    <input type="checkbox" id="from_check3" name="from_check" value="10">
+                    理论10
+                </div>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="text_name">考场名称：</label>
+            <input type="text" id="text_name" placeholder="考场名称">
+        </div>
+
+        <div class="form-group">
+            <label for="class">班级：</label>
+            <select name="class" id="class">
+                <!-- <option value="221-09">221-09</option> -->
+            </select>
+        </div>
+
+        <button onclick="go()">立即生成考场</button>
+    </div>
+    <script>
+        const radioButtons = document.querySelectorAll('input[name="type"]');
+        var type = 1;
+        // 为每个单选按钮添加事件监听器
+        radioButtons.forEach(radio => {
+            radio.addEventListener('change', function () {
+                type = this.value;
+                console.log(type);
+                changeRadio();
+            });
+        });
+        function changeRadio() {
+            console.log("当前模式：" + type);
+            if (type == 1) {
+                document.getElementById("type_div1").style.display = "block";
+                document.getElementById("type_div2").style.display = "none";
+            } else {
+                document.getElementById("type_div2").style.display = "block";
+                document.getElementById("type_div1").style.display = "none";
+            }
+        }
+        changeRadio();
+
+
+        //获取班级列表
+        function getClassList() {
+            let xhr_1 = new XMLHttpRequest();
+            xhr_1.open("GET", "../php/getClassList.php", true);
+            xhr_1.send();
+            xhr_1.onreadystatechange = function () {
+                if (xhr_1.readyState == 4 && xhr_1.status == 200) {
+                    let result = JSON.parse(xhr_1.responseText);
+                    if (result.code == 200) {
+                        console.log("获取班级列表成功！");
+                        let classList = result.data;
+                        let shuchu = "";
+                        for (let i = 0; i < classList.length; i++) {
+                            shuchu += `
+                        <option value="${classList[i]}">${classList[i]}</option>
+                        `;
+                        }
+                        document.getElementById("class").innerHTML = shuchu;
+                    } else {
+                        alert(result.msg);
+                        window.location.href = "allclass.html";
+                    }
+                }
+            }
+        }
+        getClassList();
+    </script>
+    <script>
+        let urlParams1 = new URLSearchParams(window.location.search);
+        let username = urlParams1.get("username");
+        let password = urlParams1.get("password");
+        var timu = "";
+        function check() {
+            var text_id = document.getElementById("text_id").value;
+            var text_name = document.getElementById("text_name").value;
+            var _class = document.getElementById("class").value;
+            if (text_id === "" || text_name === "" || _class === "") {
+                alert("考场id或考场名称或班级不能为空！");
+                return false;
+            }
+            timu = "";
+            if(type == 1){
+                timu =  document.getElementById("from").value;
+            }else{
+                // var timus =  document.getElementsByName("from_check");
+                // var timu = "";
+                // for(var i = 0; i < timus.length; i++){
+                //     timu += timus[i].value + ",";
+                // }
+                // timu = timu.substring(0, timu.length - 1);
+                
+                //获取所有input name=from_check的value值并且checked，并且拼接成字符串，用,隔开
+                var timus =  document.getElementsByName("from_check");
+                for(var i = 0; i < timus.length; i++){
+                    if(timus[i].checked){
+                        timu += timus[i].value + ",";
+                    }
+                }
+                timu = timu.substring(0, timu.length - 1);
+            }
+            console.log("timu: "+ timu);
+            if (timu === "") {
+                alert("请选择题目！");
+                return false;
+            }
+            return true;
+        }
+
+        function go() {
+            if (!check()) {
+                return;
+            }
+
+            var text_id = document.getElementById("text_id").value;
+            var text_name = document.getElementById("text_name").value;
+            var _class = document.getElementById("class").value;
+
+            console.log("题目：" + timu);
+            console.log("班级：" + _class);
+            // return;
+
+            let xml = new XMLHttpRequest();
+            xml.open("POST", "../php/create_new_exam.php", true);
+            xml.setRequestHeader("Content-type", "application/x-www-form-urlencoded");
+            xml.send(`username=${username}&password=${password}&text_id=${text_id}&text_name=${text_name}&sub=${timu}&class=${_class}`);
+            xml.onreadystatechange = function () {
+                if (xml.readyState == 4 && xml.status == 200) {
+                    var result = JSON.parse(xml.responseText);
+                    alert(result.msg);
+                }
+            }
+        }
+    </script>
+
+</body>
+
+</html>

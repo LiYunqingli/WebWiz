@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>重要公告</title>
+    <link rel="stylesheet" href="../css/first.css">
+    <style>
+        /* 弹窗背景样式 */
+        .announcement-container {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 90%;
+            height: 80vh;
+            max-width: 600px;
+            background-color: #ffffff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+            z-index: 1001;
+            font-family: Arial, sans-serif;
+            /* 显示滚动条 */
+            overflow-y: auto;
+        }
+
+        .announcement-container h2 {
+            text-align: center;
+            font-size: 24px;
+            color: #2c3e50;
+            margin-bottom: 20px;
+        }
+
+        .announcement-content {
+            font-size: 16px;
+            line-height: 1.6;
+            color: #34495e;
+        }
+
+        .announcement-content p {
+            margin-bottom: 15px;
+        }
+
+        .announcement-content ul {
+            padding-left: 20px;
+            list-style-type: disc;
+            color: #16a085;
+        }
+
+        .announcement-content ul li {
+            margin-bottom: 10px;
+        }
+
+        .highlight {
+            color: #e74c3c;
+            font-weight: bold;
+        }
+
+        .close-btn {
+            display: block;
+            margin: 20px auto 0;
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            font-size: 16px;
+            cursor: pointer;
+            border-radius: 6px;
+            text-align: center;
+            transition: background-color 0.3s;
+        }
+
+        .close-btn:hover {
+            background-color: #2980b9;
+        }
+
+        .background-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.6);
+            z-index: 1000;
+        }
+
+        .version {
+            font-weight: bold;
+            color: #3498db;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="background-overlay" id="overlay"></div>
+
+    <div class="announcement-container">
+        <h2>公告</h2>
+        <!-- <div class="announcement-content">
+            <p><span class="highlight">23206班的各位同学们：</span></p>
+            <p>奉劝一句，<span class="highlight">SQL注入数据是违法行为</span>。</p>
+            <p>2024年12月14日 16时45分12秒，开始第一次注入接口：<br><span class="highlight">/1+x/main/html/update_password.html</span></p>
+            <p>经过证实，学号为 <span class="highlight">2320601</span> 的同学并未使用过本平台。判断为他人恶意使用账号id 2320601来非法注入行为。</p>
+            <p>初始密码为 <span class="highlight">Aa123456</span>，已被非法使用者修改为 <span class="highlight">Aa1234567</span>，最后一次登录时间为：<span class="highlight">2024-12-14 16:27:21</span>。</p>
+            <p>先后尝试注入<span class="highlight">PG_SLEEP()</span>来延迟数据库响应来测试是否注入成功；尝试注入<span class="highlight">CASE WHEN 1751=6100 THEN 2320601 ELSE 0x28 END</span>来执行<span class="highlight">ELSE 0x28</span>；尝试注入查询语句来绕开权限限制，通过执行内部函数来获取主机的真实信息，先后执行了<span class="highlight">UTL_INADDR.GET_HOST_ADDRESS，SELECT (CASE WHEN (4908=4908) THEN 1 ELSE 0 END) FROM DUAL</span>，可见攻击者的手法高明，其次攻击者ip归属为香港，很显然，利用了vpn来加密信息或者直接使用香港主机来发起攻击，很显然，这是一次有预谋且有策略的攻击行为。</p>
+            <p>由于本次攻击全部被我防下来了，未造成数据丢失或者数据库权限失效等严重后果，我不追究任何人的法律责任，但是，若对我或服务器的数据安全产生了实质性的伤害，必将申请区块链保护保留证据，后果自行承担。</p>
+            <p>根据《中华人民共和国刑法》第二百八十五条，注入攻击构成非法侵入计算机信息系统罪、非法获取计算机信息系统数据罪、非法控制计算机信息系统罪等。</p>
+            <p>以下为尝试注入的SQL语句：</p>
+            <ul>
+                <li>username＝2320601' AND 4475＝4475 AND 'oYkR'＝'oYkR</li>
+                <li>username=2320601') AND (SELECT 6142 FROM (SELECT(SLEEP(5)))Xnhp) AND ('tcBn'='tcBn</li>
+                <li>username=2320601/**/RLLIKE/**/(SELECT/**/(CASE/**/WHEN/**/(1751=6100)/**/THEN/**/2320601/**/ELSE/**/0x28/**/END))&password=Aa123456</li>
+                <li>username=2320601)/**/AND/**/4908=UTL_INADDR.GET_HOST_ADDRESS(CHR(113)||CHR(122)||CHR(98)||CHR(118)||CHR(113)||((SELECT/**/(CASE/**/WHEN/**/4908=4908)/**/THEN/**/1/**/ELSE/**/0/**/END))/**/FROM/**/DUAL))||CHR(113)||CHR(106)||CHR(106)||CHR(120)||CHR(113))/**/AND/**/(9688=9688)&password=Aa123456</li>
+            </ul>
+
+            <p><strong>最后说一句，我极度怀疑之前攻击者已经获取到数据库权限来实施作弊行为，近期我腾出时间来完成服务器安全的压力性测试才发现今日的注入攻击行为，请攻击者自查。</strong> 若有疑问请联系我，我会尽快回复，谢谢大家的支持！</p>
+        </div> -->
+        <p>
+            安好
+        </p>
+
+        <button class="close-btn" onclick="closeAnnouncement()">关闭</button>
+    </div>
+
+    <div class="container">
+        <div class="column">
+            <h2>系统更新日志</h2>
+            <ul id="log-list">
+                <!-- <li>
+                    项目总结 - 项目至今总共历时52天，共迭代出15个版本。
+                    <br>
+                    总开发19820行代码
+                    <br>
+                    <br>
+                    其中:
+                    <br>
+                    JSON：8786行
+                    <br>
+                    HTML：4210行
+                    <br>
+                    JavaScript：3448行
+                    <br>
+                    CSS：2454行
+                    <br>
+                    PHP：922行
+                    <br>
+                    <br>`
+                    总共1283个文件
+                    <span class="time">- 2024-06-01</span>
+                </li> -->
+                <!-- <li>
+                    <span class="version">大版本 3.0.0</span> - 预计将设计第三种用户权限：弱管理员；普通用户 < 弱管理员 < 管理员；弱管理员将会从普通用户中选择，能够查全班的成绩以及作弊情况(作弊情况即使是管理员也无权查看，但是弱管理员可以)
+                    <span class="time">- 2024-11-28</span>
+                </li> -->
+                <li>
+                    版本 2.0.5 - 修复了一个低级错误，直接url引用导致服务地址变化无法正确的引入库crypto.js
+                    <span class="time">- 2024-11-28</span>
+                </li>
+                <li>
+                    版本 2.0.4 - 管理员创建新测试的时候进行字符串的检测，避免特殊字符或练习题库发送冲突
+                    <span class="time">- 2024-11-5</span>
+                </li>
+                <li>
+                    版本 2.0.3 - 更新了<span style="font-weight: bold;">反作弊系统</span>（窗口未最大化）超过五秒将记录日志，但不会发出任何警告
+                    <span class="time">- 2024-11-5</span>
+                </li>
+                <li class="hidden id">
+                    版本 2.0.2 - 修复了已知bug，添加了班级管理功能（管理员可以创建班级并管理班级成员）
+                    <span class="time">- 2024-11-4</span>
+                </li>
+                <li class="hidden id">
+                    版本 2.0.1 - 修复了已知bug，添加高级随机题库模式（用户制定题库中抽取题目练习）
+                    <span class="time">- 2024-06-16</span>
+                </li>
+                <li class="hidden id">
+                    <span class="version">大版本 2.0.0</span> - 项目规划完成，正式更名为 WebWiz (WebWizard)
+                    <span class="time">- 2024-05-31</span>
+                </li>
+                <li class="hidden id">
+                    版本 1.1.6 - 修复了已知bug，修复了题库抽题模式的key值从0开始（即题号从0开始）
+                    <span class="time">- 2024-05-31</span>
+                </li>
+                <li class="hidden id">
+                    版本 1.1.5 - 修复随机题库重复出题的BUG
+                    <span class="time">- 2024-05-31</span>
+                </li>
+                <li class="hidden id">
+                    版本 1.1.4 - 登录页面增加小鱼鼠标样式（单元模块测试）
+                    <span class="time">- 2024-05-25</span>
+                </li>
+                <li class="hidden id">
+                    版本 1.1.3 - 更新用户登录界面（<span style="font-weight: bold;">去除所有Ai生成的代码</span>），使用更加现代化且美观的登录页
+                    <span class="time">- 2024-05-25</span>
+                </li>
+                <li class="hidden id">
+                    版本 1.1.2 - 左侧侧边栏增加图标并且适当调整子目录左侧margin值，优化已知bug
+                    <span class="time">- 2024-05-24</span>
+                </li>
+                <li class="hidden id">
+                    版本 1.1.1 - 新增题库抽题模式
+                    <span class="time">- 2024-05-23</span>
+                </li>
+                <li class="hidden id">
+                    版本 1.1.0 - 修复考试模式随机出题导致上下一题按钮按照原本顺序跳转的bug
+                    <span class="time">- 2024-05-22</span>
+                </li>
+                <li class="hidden id">
+                    版本 1.0.9 - 考试模式修改成随机出题
+                    <span class="time">- 2024-05-14</span>
+                </li>
+                <li class="hidden id">
+                    版本 1.0.8 - 优化了左侧菜单栏，自动折叠其他已展开的选项，修复了已知bug
+                    <span class="time">- 2024-05-04</span>
+                </li>
+                <li class="hidden id">
+                    版本 1.0.7 - 修改了弹窗，采用现代化的右上角弹出提示（并且能够自动关闭），优化了用户体验
+                    <span class="time">- 2024-05-03</span>
+                </li>
+                <li class="hidden id">
+                    版本 1.0.6 - 重构了MySQL数据库目录结构，修复注入攻击的风险
+                    <span class="time">- 2024-05-03</span>
+                </li>
+                <li class="hidden id">
+                    版本 1.0.5 - 修复了后台的评分系统，严重bug导致陷入死循环，导致后方js代码无法执行
+                    <span class="time">- 2024-04-28</span>
+                </li>
+                <li class="hidden id">
+                    版本 1.0.4 - 修复了修改密码功能无法生效
+                    <span class="time">- 2024-04-28</span>
+                </li>
+                <li class="hidden id">
+                    版本 1.0.3 - 修复了题目过长导致的页面混乱
+                    <span class="time">- 2024-04-25</span>
+                </li>
+                <li class="hidden id">
+                    版本 1.0.1 - 开发者增加1人：cuckoo，答题卡界面样式优化
+                    <span class="time">- 2024-04-20</span>
+                </li>
+                <li class="hidden id">
+                    <span class="version">大版本 1.0.0</span> - 发布了初始版本
+                    <span class="time">- 2024-04-10</span>
+                </li>
+            </ul>
+            <button class="show-more" onclick="toggleLogs()"><span>显示更多信息</span></button>
+        </div>
+        <div class="column">
+            <h2>友情链接（仅支持221-9，因为我是221-9的）</h2>
+            <ul>
+                <li><a href="https://lihuarong.cn:8080/class_app/website/login.html"
+                        target="_blank">查询德育分，文件共享，文件直链代理</a>（<span
+                        style="text-decoration: underline;">默认密码</span>与学号一致，与题库账密<span
+                        style="text-decoration: underline;">不互通</span>）</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+
+        let urlParams1 = new URLSearchParams(window.location.search); //获取搜索栏的字符串
+        let username = urlParams1.get("username");
+        // let xhr = new XMLHttpRequest();
+        // xhr.open("get", "../php/start_qun.php?username=" + username);
+        // xhr.send();
+        document.getElementById("qun").href = "./qun.html?username=" + username;
+
+
+        function closeAnnouncement() {
+            document.querySelector('.announcement-container').style.display = 'none';
+            document.querySelector('.background-overlay').style.display = 'none';
+        }
+
+
+        function toggleLogs() {
+            const hiddenLogs = document.querySelectorAll('#log-list .hidden');
+            const button = document.querySelector('.show-more span');
+            if (button.textContent === '显示更多信息') {
+                hiddenLogs.forEach(log => {
+                    log.classList.remove('hidden');
+                    log.classList.remove('fade-out');
+                    log.classList.add('fade-in');
+                });
+                button.textContent = '显示更少信息';
+                console.log("1")
+            } else {
+                document.querySelectorAll(".id").forEach(log => {
+
+                    log.classList.add('fade-out');
+                    log.classList.remove('fade-in');
+                    log.classList.add('hidden');
+                });
+                button.textContent = '显示更多信息';
+                console.log("2")
+            }
+        }
+    </script>
+
+</body>
+
+</html>

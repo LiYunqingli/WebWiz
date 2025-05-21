@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>重要公告</title>
+    <link rel="stylesheet" href="../css/first.css">
+    <style>
+        /* 弹窗背景样式 */
+        .chuangkou {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 80%;
+            max-width: 500px;
+            background-color: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            z-index: 1001;
+            display: block;
+            /* 默认显示弹窗 */
+        }
+
+        /* 背景阴影 */
+        .beijing {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            display: block;
+            /* 默认显示背景 */
+        }
+
+        /* 关闭按钮样式 */
+        .close-btn {
+            background-color: #f44336;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+            border-radius: 5px;
+            margin-top: 15px;
+        }
+
+        .close-btn:hover {
+            background-color: #d32f2f;
+        }
+
+        /* 隐藏弹窗 */
+        .hidden {
+            display: none;
+        }
+
+        .version{
+            /* 自己加粗，下划线，阴影，鼠标悬停放大动画 */
+            font-weight: bold;
+            /* text-decoration: underline; */
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+            color: #f44336;
+            transition: transform 0.3s ease-in-out;
+        }
+
+        .version:hover{
+            transform: scale(1.5);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="chuangkou">
+        <h2>公告</h2>
+        <p>
+            现在，这个题库网站开始支持<span style="font-weight: bold;">非221-09班</span>的用户了，但请注意，我也是刚步入建站两年的开发者，同时也是你们的同级的同学或者学长，
+            我的开发经验也可能不足，如果遇到一些bug请见谅。或者前往（左侧-关于-联系我）那里扫描二维码加入这个项目的<span
+                style="font-weight: bold;">闲聊群</span>（我目前职三实习，下班回家闲的蛋疼）。
+        </p>
+        <p>
+            <span style="font-weight: bold;">若想参与本项目的开发</span>，也可以直接联系我
+        </p>
+        <p>
+            我会尽快回复，谢谢大家的支持！
+        </p>
+        <img src="../img/guangxin.png" alt="广信">
+        <p>
+            <a href="./qun.html" id="qun">扫描闲聊群的二维码开暖蛋大会</a>
+        </p>
+        <button class="close-btn" onclick="closeChuangkou()">关闭</button>
+    </div>
+
+    <div class="beijing" id="beijing"></div>
+
+    <div class="container">
+        <div class="column">
+            <h2>系统更新日志</h2>
+            <ul id="log-list">
+                <!-- <li>
+                    项目总结 - 项目至今总共历时52天，共迭代出15个版本。
+                    <br>
+                    总开发19820行代码
+                    <br>
+                    <br>
+                    其中:
+                    <br>
+                    JSON：8786行
+                    <br>
+                    HTML：4210行
+                    <br>
+                    JavaScript：3448行
+                    <br>
+                    CSS：2454行
+                    <br>
+                    PHP：922行
+                    <br>
+                    <br>`
+                    总共1283个文件
+                    <span class="time">- 2024-06-01</span>
+                </li> -->
+                <!-- <li>
+                    <span class="version">大版本 3.0.0</span> - 预计将设计第三种用户权限：弱管理员；普通用户 < 弱管理员 < 管理员；弱管理员将会从普通用户中选择，能够查全班的成绩以及作弊情况(作弊情况即使是管理员也无权查看，但是弱管理员可以)
+                    <span class="time">- 2024-11-28</span>
+                </li> -->
+                <li>
+                    版本 2.0.5 - 修复了一个低级错误，直接url引用导致服务地址变化无法正确的引入库crypto.js
+                    <span class="time">- 2024-11-28</span>
+                </li>
+                <li>
+                    版本 2.0.4 - 管理员创建新测试的时候进行字符串的检测，避免特殊字符或练习题库发送冲突
+                    <span class="time">- 2024-11-5</span>
+                </li>
+                <li>
+                    版本 2.0.3 - 更新了<span style="font-weight: bold;">反作弊系统</span>（窗口未最大化）超过五秒将记录日志，但不会发出任何警告
+                    <span class="time">- 2024-11-5</span>
+                </li>
+                <li class="hidden id">
+                    版本 2.0.2 - 修复了已知bug，添加了班级管理功能（管理员可以创建班级并管理班级成员）
+                    <span class="time">- 2024-11-4</span>
+                </li>
+                <li class="hidden id">
+                    版本 2.0.1 - 修复了已知bug，添加高级随机题库模式（用户制定题库中抽取题目练习）
+                    <span class="time">- 2024-06-16</span>
+                </li>
+                <li class="hidden id">
+                    <span class="version">大版本 2.0.0</span> - 项目规划完成，正式更名为 WebWiz (WebWizard)
+                    <span class="time">- 2024-05-31</span>
+                </li>
+                <li class="hidden id">
+                    版本 1.1.6 - 修复了已知bug，修复了题库抽题模式的key值从0开始（即题号从0开始）
+                    <span class="time">- 2024-05-31</span>
+                </li>
+                <li class="hidden id">
+                    版本 1.1.5 - 修复随机题库重复出题的BUG
+                    <span class="time">- 2024-05-31</span>
+                </li>
+                <li class="hidden id">
+                    版本 1.1.4 - 登录页面增加小鱼鼠标样式（单元模块测试）
+                    <span class="time">- 2024-05-25</span>
+                </li>
+                <li class="hidden id">
+                    版本 1.1.3 - 更新用户登录界面（<span style="font-weight: bold;">去除所有Ai生成的代码</span>），使用更加现代化且美观的登录页
+                    <span class="time">- 2024-05-25</span>
+                </li>
+                <li class="hidden id">
+                    版本 1.1.2 - 左侧侧边栏增加图标并且适当调整子目录左侧margin值，优化已知bug
+                    <span class="time">- 2024-05-24</span>
+                </li>
+                <li class="hidden id">
+                    版本 1.1.1 - 新增题库抽题模式
+                    <span class="time">- 2024-05-23</span>
+                </li>
+                <li class="hidden id">
+                    版本 1.1.0 - 修复考试模式随机出题导致上下一题按钮按照原本顺序跳转的bug
+                    <span class="time">- 2024-05-22</span>
+                </li>
+                <li class="hidden id">
+                    版本 1.0.9 - 考试模式修改成随机出题
+                    <span class="time">- 2024-05-14</span>
+                </li>
+                <li class="hidden id">
+                    版本 1.0.8 - 优化了左侧菜单栏，自动折叠其他已展开的选项，修复了已知bug
+                    <span class="time">- 2024-05-04</span>
+                </li>
+                <li class="hidden id">
+                    版本 1.0.7 - 修改了弹窗，采用现代化的右上角弹出提示（并且能够自动关闭），优化了用户体验
+                    <span class="time">- 2024-05-03</span>
+                </li>
+                <li class="hidden id">
+                    版本 1.0.6 - 重构了MySQL数据库目录结构，修复注入攻击的风险
+                    <span class="time">- 2024-05-03</span>
+                </li>
+                <li class="hidden id">
+                    版本 1.0.5 - 修复了后台的评分系统，严重bug导致陷入死循环，导致后方js代码无法执行
+                    <span class="time">- 2024-04-28</span>
+                </li>
+                <li class="hidden id">
+                    版本 1.0.4 - 修复了修改密码功能无法生效
+                    <span class="time">- 2024-04-28</span>
+                </li>
+                <li class="hidden id">
+                    版本 1.0.3 - 修复了题目过长导致的页面混乱
+                    <span class="time">- 2024-04-25</span>
+                </li>
+                <li class="hidden id">
+                    版本 1.0.1 - 开发者增加1人：cuckoo，答题卡界面样式优化
+                    <span class="time">- 2024-04-20</span>
+                </li>
+                <li class="hidden id">
+                    <span class="version">大版本 1.0.0</span> - 发布了初始版本
+                    <span class="time">- 2024-04-10</span>
+                </li>
+            </ul>
+            <button class="show-more" onclick="toggleLogs()"><span>显示更多信息</span></button>
+        </div>
+        <div class="column">
+            <h2>友情链接（仅支持221-9，因为我是221-9的）</h2>
+            <ul>
+                <li><a href="https://lihuarong.cn:8080/class_app/website/login.html"
+                        target="_blank">查询德育分，文件共享，文件直链代理</a>（<span
+                        style="text-decoration: underline;">默认密码</span>与学号一致，与题库账密<span
+                        style="text-decoration: underline;">不互通</span>）</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+
+        let urlParams1 = new URLSearchParams(window.location.search); //获取搜索栏的字符串
+        let username = urlParams1.get("username");
+        // let xhr = new XMLHttpRequest();
+        // xhr.open("get", "../php/start_qun.php?username=" + username);
+        // xhr.send();
+        document.getElementById("qun").href = "./qun.html?username=" + username;
+
+
+        function closeChuangkou() {
+            // 隐藏弹窗和背景
+            document.querySelector('.chuangkou').classList.add('hidden');
+            document.querySelector('.beijing').classList.add('hidden');
+        }
+
+
+        function toggleLogs() {
+            const hiddenLogs = document.querySelectorAll('#log-list .hidden');
+            const button = document.querySelector('.show-more span');
+            if (button.textContent === '显示更多信息') {
+                hiddenLogs.forEach(log => {
+                    log.classList.remove('hidden');
+                    log.classList.remove('fade-out');
+                    log.classList.add('fade-in');
+                });
+                button.textContent = '显示更少信息';
+                console.log("1")
+            } else {
+                document.querySelectorAll(".id").forEach(log => {
+
+                    log.classList.add('fade-out');
+                    log.classList.remove('fade-in');
+                    log.classList.add('hidden');
+                });
+                button.textContent = '显示更多信息';
+                console.log("2")
+            }
+        }
+    </script>
+
+</body>
+
+</html>

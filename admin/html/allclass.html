@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>班级管理系统</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: left;
+        }
+        th {
+            background-color: #f2f2f2;
+        }
+        button {
+            margin: 5px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+<h1>班级管理系统</h1>
+
+<table>
+    <thead>
+        <tr>
+            <th>班级名称</th>
+            <th>班级人数</th>
+            <th>操作</th>
+        </tr>
+    </thead>
+    <tbody id="classList">
+        <!-- 班级数据将在这里动态插入 -->
+    </tbody>
+</table>
+
+<h2>创建新班级</h2>
+<input type="text" id="className" placeholder="请输入班级名称">
+<button id="createClassBtn">创建班级</button>
+
+<script>
+    let urlParams1 = new URLSearchParams(window.location.search); //获取搜索栏的字符串
+    let username = urlParams1.get("username");
+    let password = urlParams1.get("password");
+    let str = `?username=${username}&password=${password}`;
+    // 获取班级列表
+    function fetchClassList() {
+        fetch('../php/getClassList.php')
+            .then(response => response.json())
+            .then(data => {
+                const classListElem = document.getElementById('classList');
+                classListElem.innerHTML = ''; // 清空现有内容
+
+                if (data.code === 200) {
+                    data.data.forEach(className => {
+                        const row = document.createElement('tr');
+                        row.innerHTML = `
+                            <td>${className}</td>
+                            <td><!-- 班级人数可以根据实际情况填充 -->未开发</td>
+                            <td>
+                                <button  onclick="window.location.href='alluser.html${str}&class=${className}'">查看成员</button>
+                                <!--<button>删除班级</button>-->
+                            </td>
+                        `;
+                        classListElem.appendChild(row);
+                    });
+                } else {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `<td colspan="3">${data.msg}</td>`;
+                    classListElem.appendChild(row);
+                }
+            })
+            .catch(error => {
+                console.error('获取班级列表失败:', error);
+            });
+    }
+
+    // 创建班级
+    document.getElementById('createClassBtn').addEventListener('click', function() {
+        const className = document.getElementById('className').value;
+        if (!className) {
+            alert('班级名称不能为空');
+            return;
+        }
+
+        fetch('../php/createClass.php', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+            },
+            body: new URLSearchParams({
+                className: className,
+            }),
+        })
+        .then(response => response.json())
+        .then(data => {
+            alert(data.msg);
+            if (data.code === 200) {
+                document.getElementById('className').value = ''; // 清空输入框
+                fetchClassList(); // 刷新班级列表
+            }
+        })
+        .catch(error => {
+            console.error('创建班级失败:', error);
+        });
+    });
+
+    // 页面加载时获取班级列表
+    document.addEventListener('DOMContentLoaded', fetchClassList);
+</script>
+
+</body>
+</html>

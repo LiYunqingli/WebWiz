@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>简单chat</title>
+    <link rel="stylesheet" href="./css/style.css">
+    <script src="./js/checkUserInfo.js"></script>
+    <script src="./js/$set-host-url.js"></script>
+</head>
+
+<body>
+    <div class="main">
+        <div class="userList">
+            <div class="appTitle">
+                App
+            </div>
+            <input type="text" id="search" class="searchInput" placeholder="搜索聊天">
+            <span class="addNewUser" onclick="addNewUser()">+</span>
+            <div class="userListDetali">
+                <!-- <div class="item userListDetali_tiem_ed">
+                    <img src="https://q4.qlogo.cn/g?b=qq&nk=168278282&s=140" class="logo">
+                    <div class="itemRight">
+                        <div class="itemTitle">
+                            is
+                        </div>
+                        <div class="itemDetail">
+                            在吗在吗？
+                        </div>
+                    </div>
+                </div>
+                <div class="item">
+                    <img src="https://q4.qlogo.cn/g?b=qq&nk=212426182&s=140" class="logo">
+                    <div class="itemRight">
+                        <div class="itemTitle">
+                            Yunqingli
+                        </div>
+                        <div class="itemDetail">
+                            Hello
+                        </div>
+                    </div>
+                </div> -->
+            </div>
+        </div>
+        <div class="chatIng">
+            <div class="head">
+                <img src="./img/logo.png">
+                <div class="headRight">
+                    <div class="userTit">
+                        is
+                    </div>
+                    <div class="userDeta">
+                        1分钟前
+                    </div>
+                </div>
+            </div>
+            <div class="message">
+                <div class="left">在？</div>
+                <div class="right">干啥</div>
+                <div class="left">这道题怎么做</div>
+                <div class="right">先这样，在那样，然后这样。</div>
+                <div class="right">就这样就可以了</div>
+                <div class="right">当然了，如果你想知道具体怎么做的建议问问学委或者杰哥</div>
+                <div class="right">然后学位会回你一句，滚😠</div>
+                <div class="left">Ha Ha Ha</div>
+                <div class="left">懂了</div>
+                <div class="left">你的讲解的好好，下次还问你</div>
+                <div class="right">包的啊</div>
+                <div class="left">对了，1+x的证书出来了</div>
+                <div class="right">哦？在哪里查</div>
+            </div>
+            <div class="chatInput">
+                <!-- <input type="text" placeholder="输入你要发送的消息"> -->
+                <textarea name="" id="" cols="30" rows="10"></textarea>
+                <button>发送</button>
+            </div>
+        </div>
+        <div class="userDetail">
+            <img src="./img/logo.png" alt="Profile Picture">
+            <div class="userInfo">
+                <div class="userTit">
+                    is
+                </div>
+                <div class="userDeta">
+                    1分钟前
+                </div>
+            </div>
+            <div class="userActions">
+                <button>账号信息</button>
+                <button>搜索聊天</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="adduser">
+        <!-- 此盒子用来显示添加好友或者加入群聊的功能 -->
+
+    </div>
+    <!-- 阴影 -->
+    <div class="showder"></div>
+</body>
+<script>
+    window.onload = function () {
+        document.body.style.zoom = 0.8;
+        //将.message滚动到最后面
+        document.querySelector('.message').scrollTop = document.querySelector('.message').scrollHeight;
+        //开始初始化页面
+        go();
+    }
+
+    function go() {
+
+        //加载用户信息（头像昵称等等）
+        let xhr_user_now = new XMLHttpRequest();
+        xhr_user_now.open('POST', `${HOST}/php/account.php?style=return_account_all&username=${username}`, true);
+        xhr_user_now.setRequestHeader("Content-Type", "application/x-www-form-urlencoded");
+        xhr_user_now.send();
+        xhr_user_now.onreadystatechange = function () {
+            if (xhr_user_now.readyState == 4 && xhr_user_now.status == 200) {
+                let result = JSON.parse(xhr_user_now.responseText);
+                document.querySelector(".userDetail img").src = result.photo_path;
+                document.querySelector(".userDetail .userTit").innerHTML = result.name
+            }
+        }
+
+        //加载用户好友列表
+        let xhr_user_list = new XMLHttpRequest();
+        xhr_user_list.open('POST', `./php/show_paint.php`, true);
+        xhr_user_list.setRequestHeader("Content-Type", "application/x-www-form-urlencoded");
+        xhr_user_list.send(`username=${username}&password=${password}`);
+        xhr_user_list.onreadystatechange = function () {
+            if (xhr_user_list.readyState == 4 && xhr_user_list.status == 200) {
+                let result = JSON.parse(xhr_user_list.responseText);
+                if (result.code == 200) {
+                    let data = result.data;
+                    for (let i = 0; i < data.length; i++) {
+                        let now_username;
+                        if (data[i].username_1 == username) {
+                            now_username = data[i].username_2;
+                        }else{
+                            now_username = data[i].username_1;
+                        }
+                        let xhr_user_list_detali = new XMLHttpRequest();
+                        xhr_user_list_detali.open('GET', `${HOST}/php/account.php?style=return_account_all&username=${now_username}`, true);
+                        xhr_user_list_detali.setRequestHeader("Content-Type", "application/x-www-form-urlencoded");
+                        xhr_user_list_detali.send();
+                        xhr_user_list_detali.onreadystatechange = function () {
+                            if (xhr_user_list_detali.readyState == 4 && xhr_user_list_detali.status == 200) {
+                                let result_user = JSON.parse(xhr_user_list_detali.responseText);
+                                var shuchu = `
+                                    <div class="item">
+                                        <img src="${result_user.photo_path}" class="logo">
+                                        <div class="itemRight">
+                                            <div class="itemTitle">
+                                                ${result_user.name}
+                                            </div>
+                                            <div class="itemDetail">
+                                                null
+                                            </div>
+                                        </div>
+                                    </div>
+                                `;
+                                
+                                document.querySelector('.userListDetali').innerHTML += shuchu;
+                                if(i == data.length-1){
+                                    //如果是最后一个则调用排序函数(这个函数会默认打开第一个聊天)
+                                    paixu();
+                                }   
+                            }
+                        }
+                    }
+                } else {
+                    alert(result.msg);
+                }
+            }
+        }
+    }
+
+    //根据聊天实践前后排序
+    function paixu(){
+        let all_item = document.querySelectorAll('.item');
+        console.log("调用排序元素");
+        //获取元素下元素 .itemRight .itemTitle 的值，然后排序并且重新插入.userListDetali
+        for(let i = 0; i < all_item.length; i++){
+            let user_name_now = all_item[i].querySelector('.itemRight .itemTitle').innerHTML;
+            //按照user_name_now排序!
+        }
+    }
+
+    function addNewUser(){
+
+    }
+</script>
+
+</html>

@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>随机考场</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f0f4f8;
+            /* 淡蓝色背景 */
+        }
+
+        .container {
+            max-width: 700px;
+            margin: 20vh auto;
+            padding: 30px;
+            background-color: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .title {
+            text-align: center;
+            font-size: 28px;
+            color: #1b5e20;
+            /* 深绿色 */
+            margin-bottom: 20px;
+        }
+
+        .notice {
+            text-align: center;
+            margin-bottom: 30px;
+            font-weight: bold;
+            color: red;
+        }
+
+        .explanation {
+            font-size: 16px;
+            color: #424242;
+            /* 中灰色 */
+            line-height: 1.8;
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            display: flex;
+            justify-content: flex-start;
+            gap: 15px;
+            flex-direction: row;
+            flex-wrap: wrap;
+        }
+
+        .form-group label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 16px;
+        }
+
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 40px;
+            height: 20px;
+        }
+
+        .switch input {
+            display: none;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 20px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 12px;
+            width: 12px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked+.slider {
+            background-color: #388e3c;
+        }
+
+        input:checked+.slider:before {
+            transform: translateX(20px);
+        }
+
+        .link {
+            display: block;
+            width: 200px;
+            margin: 0 auto;
+            padding: 12px 20px;
+            background-color: #388e3c;
+            /* 绿色 */
+            color: #ffffff;
+            text-decoration: none;
+            border-radius: 8px;
+            font-size: 18px;
+            text-align: center;
+            transition: background-color 0.3s ease;
+            margin-top: 20px;
+        }
+
+        .link:hover {
+            background-color: #2e7d32;
+            /* 深绿色 */
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="title">高级随机考场（内侧中）</div>
+        <div class="notice">会将用户数据保留用于系统bug分析</div>
+        <div class="explanation">
+            说明，随机考场是指从<span
+                style="color: red;font-weight: bold;">用户选定</span>的题库中的所有题目中随机抽取30道单选，15道多选，5道判断组成。每次进入随机考场的试题都具有唯一性。<br>
+            此考场在学生端仅可进入练习模式，考试模式的随机考场请到admin进行创建。
+        </div>
+        <form class="form-group" style="user-select: none;">
+            <label for="1">
+                01
+                <div class="switch">
+                    <input type="checkbox" name="subject" id="1" value="1">
+                    <span class="slider"></span>
+                </div>
+            </label>
+            <label for="2">
+                02
+                <div class="switch">
+                    <input type="checkbox" name="subject" id="2" value="2">
+                    <span class="slider"></span>
+                </div>
+            </label>
+            <label for="3">
+                03
+                <div class="switch">
+                    <input type="checkbox" name="subject" id="3" value="3">
+                    <span class="slider"></span>
+                </div>
+            </label>
+            <label for="4">
+                04
+                <div class="switch">
+                    <input type="checkbox" name="subject" id="4" value="4">
+                    <span class="slider"></span>
+                </div>
+            </label>
+            <label for="5">
+                05
+                <div class="switch">
+                    <input type="checkbox" name="subject" id="5" value="5">
+                    <span class="slider"></span>
+                </div>
+            </label>
+            <label for="6">
+                06
+                <div class="switch">
+                    <input type="checkbox" name="subject" id="6" value="6">
+                    <span class="slider"></span>
+                </div>
+            </label>
+            <label for="7">
+                07
+                <div class="switch">
+                    <input type="checkbox" name="subject" id="7" value="7">
+                    <span class="slider"></span>
+                </div>
+            </label>
+            <label for="8">
+                08
+                <div class="switch">
+                    <input type="checkbox" name="subject" id="8" value="8">
+                    <span class="slider"></span>
+                </div>
+            </label>
+            <label for="9">
+                09
+                <div class="switch">
+                    <input type="checkbox" name="subject" id="9" value="9">
+                    <span class="slider"></span>
+                </div>
+            </label>
+            <label for="10">
+                10
+                <div class="switch">
+                    <input type="checkbox" name="subject" id="10" value="10">
+                    <span class="slider"></span>
+                </div>
+            </label>
+        </form>
+        <a class="link" href="#" onclick="getCheckedValues()">进入随机考场</a>
+    </div>
+
+    <script>
+        function getCheckedValues() {
+            var values = [];
+            var checkboxes = document.getElementsByName('subject');
+            for (var i = 0; i < checkboxes.length; i++) {
+                if (checkboxes[i].checked) {
+                    values.push(checkboxes[i].value);
+                }
+            }
+            console.log(values);
+
+            if (values.length < 2) {
+                alert("至少选择两个题库");
+                return;
+            }
+
+            let urlParams1 = new URLSearchParams(window.location.search); //获取搜索栏的字符串
+            let username = urlParams1.get("username");
+
+            let xhr = new XMLHttpRequest();
+            xhr.open('GET', '../php/neice-log.php?username=' + username + '&subject=' + values.join(','), true);
+            xhr.send();
+
+            window.open("../index/MockExamHigh.html?subject=" + values.join(','), "_blank");
+        }
+    </script>
+</body>
+
+</html>

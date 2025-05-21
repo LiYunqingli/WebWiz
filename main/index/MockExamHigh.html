@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="zh-cn">
+
+<!--开发者声明
+
+---------------
+
+开发者：李华荣（YQL）
+时间：24/04/12 最后一次合并代码到主分支
+联系方式：168278282@qq.com
+主页：https://lihuarong.cn:8080/
+
+本项目已经开源至github，开源地址：https://github.com/LiYunqingli/ 的answer项目
+
+项目遵循GPL(GNU General Public License)V3开源协议：
+1.自由使用：任何人都有权以任何目的运行、研究、分享和修改软件。
+2.修改公开：如果您修改了程序，您有责任在修改的作品上保留原始许可证，提供许可证的文本，并标明您进行了修改。
+3.源代码公开：如果您分发了修改后的程序，则必须提供源代码或者提供获取源代码的方法，并且必须以GPL 3.0 的许可证进行分发。
+4.免责声明：软件是按照“现状”提供的，没有任何明示或暗示的担保。
+5.版权声明：您必须在所有的副本和衍生作品中保留原始的版权声明。
+6.许可证的复制：您必须复制或者包含一份GPL 3.0 许可证的副本，无论是单独分发还是与其他的软件一同分发。
+
+$-请勿删除本声明-$
+
+---------------
+
+请尊重开发者的劳动成果，不要私自修改署名信息 -->
+
+<!-- 如果用到本项目的任何代码，请标明出处以及开发者。 -->
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Document</title>
+  <link rel="stylesheet" href="./css/MockExam.css" />
+  <script src="./js/crypto.js"></script>
+  <style>
+    .popup {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background-color: #f4f4f4;
+      padding: 20px;
+      border: 1px solid #ccc;
+      border-radius: 10px;
+      box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.5);
+      transition: transform 0.3s ease;
+    }
+
+    .popup:hover {
+      transform: scale(1.05);
+    }
+
+    .close {
+      position: absolute;
+      top: 5px;
+      right: 10px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<script src="./js/MockExamHigh.js"></script>
+<script>
+  let urlParams1 = new URLSearchParams(window.location.search); //获取搜索栏的字符串
+  let username = urlParams1.get("username");
+  let password = urlParams1.get("password");
+  let style = urlParams1.get("style");
+  
+</script>
+
+<body>
+  <div class="popup" id="popup">
+    <span class="close" onclick="closePopup()">&times;</span>
+    <p>又来练习了呢！你能够打开这个界面已近比别人前进了一步</p>
+  </div>
+  <!-- <div onclick="enterFullScreen()" class="kaishi">开始练习</div> -->
+  <div class="main">
+    <div class="left">
+      <div class="tit">答题卡(模拟考试-练习模式)</div>
+      <div class="tip">
+        <!-- 说明：这套题目是1+x考证理论题1。单选、多选、判断题每小题两分。 -->
+      </div>
+      <div class="fenlei">
+        <div class="tit2">单选题</div>
+        <hr />
+        <div class="option_div" id="_1">
+          无题库
+          <!-- <div class="option">1</div> -->
+        </div>
+      </div>
+      <div class="fenlei">
+        <div class="tit2">多选题</div>
+        <hr />
+        <div class="option_div" id="_2">
+          无题库
+          <!-- <div class="option">1</div> -->
+        </div>
+      </div>
+      <div class="fenlei">
+        <div class="tit2">判断题</div>
+        <hr />
+        <div class="option_div" id="_3">
+          无题库
+          <!-- <div class="option">1</div>-->
+        </div>
+      </div>
+      <div class="fenlei">
+        <div class="tijiao btn" onclick="tijiao()">
+          提交
+        </div>
+      </div>
+    </div>
+    <div class="right">
+      <div class="option_all">
+        <div class="timu">
+          <!-- 1、哪个标记用于表示HTML文档的结束？( ) -->
+        </div>
+        <div id="option">
+          <!-- <div class="option_detail">A、true</div> -->
+        </div>
+        <div class="btn_div">
+          <div class="up btn" onclick="update_up()">上一题(A)</div>
+          <div class="pd btn" onclick="clear_ans()">清除作答(C)</div>
+          <div class="pd btn" id="showAnswer" onclick="show_answer()">查看答案(S)</div>
+          <div class="duwn btn" onclick="update_down()">下一题(D)</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="overlay">
+    <div class="model">
+      <button class="close-btn" onclick="close_score()">&times;</button>
+      <!-- 这里是弹窗的内容 -->
+      <div id="score_insert">
+
+        <!-- 左侧成绩栏 -->
+        <div class="gardeBox">
+          <div class="garde">
+            <h1 class="title">最终成绩</h1><span id="gardeNum"></span>
+          </div>
+          <div class="gardeDescription">
+            <div class="questionType">
+              <div class="questionTypeTitle">单选题</div>
+              <div class="container">
+                <div class="quertionRight container"><span class="rightNum" id="r1"></span><span class="rightIcon"><img src="icon/Right.svg"/></span></div>
+                <div class="quertionWrong container" ><span class="wrongNum" id="w1"></span><span class="wrongIcon"><img src="icon/Wrong.svg" ></span></div>
+              </div>
+            </div>
+            <div class="questionType">
+              <div class="questionTypeTitle">多选题</div>
+              <div class="container">
+                <div class="quertionRight container"><span class="rightNum" id="r2"></span><span class="rightIcon"><img src="icon/Right.svg"/></span></div>
+                <div class="quertionWrong container"><span class="wrongNum" id="w2"></span><span class="wrongIcon"><img src="icon/Wrong.svg" ></span></div>
+              </div>
+            </div>
+            <div class="questionType">
+              <div class="questionTypeTitle">判断题</div>
+              <div class="container">
+                <div class="quertionRight container"><span class="rightNum" id="r3"></span><span class="rightIcon"><img src="icon/Right.svg"/></span></div>
+                <div class="quertionWrong container"><span class="wrongNum" id="w3"></span><span class="wrongIcon"><img src="icon/Wrong.svg" ></span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+
+        <div class="optionBox">
+          <div class="FuckTipFFFFFF !!!">正确率:</div>
+          <div class="once answerCheckedContainer">
+            <h2>单选题</h2><span></span>
+            <div id="answerCheckedOnce" class="option_div" >
+
+            </div>
+          </div>
+          <div class="more answerCheckedContainer">
+            <h2>多选题</h2><span></span>
+            <div id="answerCheckedMore" class="option_div">
+              
+            </div>
+          </div>
+          <div class="TFalse answerCheckedContainer">
+            <h2>判断题</h2><span></span>
+            <div id="answerCheckedTFalse" class="option_div">
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</body>
+<script src="js/jquery-3.7.1.slim.min.js"></script>
+<script>
+  function close_score() {
+    document.querySelector(".overlay").style.display = "none";
+  }
+
+  function closePopup() {
+    var popup = document.getElementById("popup");
+    popup.style.display = "none";
+  }
+
+  function close_fdsa() {
+    //清除之前的定时函数
+    clearTimeout(timer);
+    timer = setTimeout(function () {
+      closePopup();
+    }, 3000);
+  }
+
+  var timer = null;
+
+  function start_fdsa(str) {
+    var popup = document.getElementById("popup");
+    popup.innerHTML = `<span class="close" onclick="closePopup()">&times;</span>` + str;
+    popup.style.display = "block";
+    close_fdsa();
+  }
+
+  close_fdsa();
+</script>
+
+</html>

@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>所有进行的考试</title>
+    <link rel="stylesheet" href="../css/allexam_by_true.css">
+</head>
+<script>
+    let urlParams1 = new URLSearchParams(window.location.search); //获取搜索栏的字符串
+    let username = urlParams1.get("username");
+    let password = urlParams1.get("password");
+    let xhr_1 = new XMLHttpRequest();
+    xhr_1.open("POST", "../php/login.php");
+    xhr_1.setRequestHeader("Content-Type", "application/x-www-form-urlencoded");
+    xhr_1.send(`username=${username}&password=${password}&style=no`);
+    xhr_1.onreadystatechange = function () {
+        if (xhr_1.readyState === 4 && xhr_1.status === 200) {
+            let result = xhr_1.responseText;
+            if (result == "true") {
+                //登录成功
+                console.log("this username and password is yes");
+            } else {
+                //登录失败
+                alert("用户名或密码错误");
+                window.location.href = "./login.html";
+            }
+        }
+    };
+</script>
+
+<body>
+    <select name="class" id="class" onchange="changeClass()">
+        <!-- <option value="1">1班</option> -->
+    </select>
+    <table>
+        <tr>
+            <th>编号</th>
+            <th>名字</th>
+            <th>班级</th>
+            <th>开始时间</th>
+            <th>结束时间</th>
+            <th>是否允许重复提交</th>
+            <th>是否上线</th>
+        </tr>
+        <tbody id="insert">
+            <!-- <tr>
+                <td>2</td>
+                <td>2024-04-17 20:00:44</td>
+                <td>2024-04-17 20:00:44</td>
+                <td>false</td>
+                <td>true</td>
+            </tr>
+            <tr>
+                <td>2</td>
+                <td>2024-04-17 20:00:44</td>
+                <td>2024-04-17 20:00:44</td>
+                <td>false</td>
+                <td>true</td>
+            </tr> -->
+        </tbody>
+    </table>
+</body>
+<script>
+    let xhr = new XMLHttpRequest();
+    xhr.open("GET", "../php/all_text.php?style=true");
+    xhr.setRequestHeader("Content-Type", "application/x-www-form-urlencoded");
+    xhr.send();
+    xhr.onreadystatechange = function () {
+        if (xhr.readyState === 4 && xhr.status === 200) {
+            let result = JSON.parse(xhr.responseText);
+            var shuchu = "";
+            for (let i = 0; i < result.length; i++) {
+                shuchu += `
+                <tr>
+            <td>${result[i].id}</td>
+            <td>${result[i].name}</td>
+            <td>${result[i].class}</td>
+            <td>${result[i].first_time}</td>
+            <td>${result[i].out_time}</td>
+            <td>${result[i].ok_y_n}</td>
+            <td>${result[i].y_n}</td>
+        </tr>
+                `;
+            }
+            document.getElementById("insert").innerHTML = shuchu;
+        }
+    };
+
+    function changeClass() {
+        let classID = document.getElementById("class").value;
+        let xhr = new XMLHttpRequest();
+        xhr.open("GET", "../php/all_text.php?style=true&class=" + classID);
+        xhr.setRequestHeader("Content-Type", "application/x-www-form-urlencoded");
+        xhr.send();
+        xhr.onreadystatechange = function () {
+            if (xhr.readyState === 4 && xhr.status === 200) {
+                let result = JSON.parse(xhr.responseText);
+                var shuchu = "";
+                for (let i = 0; i < result.length; i++) {
+                    shuchu += `
+                <tr>
+            <td>${result[i].id}</td>
+            <td>${result[i].name}</td>
+            <td>${result[i].class}</td>
+            <td>${result[i].first_time}</td>
+            <td>${result[i].out_time}</td>
+            <td>${result[i].ok_y_n}</td>
+            <td>${result[i].y_n}</td>
+        </tr>
+                `;
+                }
+                document.getElementById("insert").innerHTML = shuchu;
+            }
+        };
+    }
+    function getClassList() {
+        let xhr_1 = new XMLHttpRequest();
+        xhr_1.open("GET", "../php/getClassList.php", true);
+        xhr_1.send();
+        xhr_1.onreadystatechange = function () {
+            if (xhr_1.readyState == 4 && xhr_1.status == 200) {
+                let result = JSON.parse(xhr_1.responseText);
+                if (result.code == 200) {
+                    console.log("获取班级列表成功！");
+                    let classList = result.data;
+                    let shuchu = "<option value=''>全部班级</option>";
+                    for (let i = 0; i < classList.length; i++) {
+                        shuchu += `
+                        <option value="${classList[i]}">${classList[i]}</option>
+                        `;
+                    }
+                    document.getElementById("class").innerHTML = shuchu;
+                } else {
+                    alert(result.msg);
+                    window.location.href = "allclass.html";
+                }
+            }
+        }
+    }
+    getClassList();
+</script>
+
+</html>
